@@ -100,7 +100,7 @@ export function PredictiveAnalytics() {
       <section className="ledger">
         <SectionHeading title="CloudTrail log review" />
         <form className="stack section-body" onSubmit={reviewLog} aria-busy={logLoading}>
-          <p className="muted">Start with the sample or paste one CloudTrail event. A flag is a prompt to investigate.</p>
+          <p className="muted">Review the sample event or paste one CloudTrail event.</p>
           <div className="field">
             <label htmlFor="log-payload">Event payload</label>
             <textarea id="log-payload" className="mono" rows={9} spellCheck={false} value={logText} onChange={event => setLogText(event.target.value)} />
@@ -127,7 +127,7 @@ export function PredictiveAnalytics() {
       <section className="ledger">
         <SectionHeading title="Metric anomaly check" />
         <form className="stack section-body" onSubmit={reviewMetrics} aria-busy={metricLoading}>
-          <p className="muted">The check requires a trained local detector. Treat any outlier as a signal to investigate.</p>
+          <p className="muted">Use a trained local detector to flag metric readings for review.</p>
           <div className="field">
             <label htmlFor="metric-values">Metric values</label>
             <input id="metric-values" className="mono" value={metricsText} aria-describedby="metric-hint" onChange={event => setMetricsText(event.target.value)} />

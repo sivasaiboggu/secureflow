@@ -1,6 +1,6 @@
-# SecureFlow — Cloud Security Posture Management (CSPM) research prototype
+# SecureFlow, a cloud security posture management (CSPM) research prototype
 
-SecureFlow is a local cloud-security research prototype. It includes AWS listing/check workflows, explicit sample-data demos and review-only Terraform plans. It is not production-ready or a complete cloud compliance audit. No automatic cloud repairs are verified. Credential storage and policy/region coverage still need hardening.
+SecureFlow is a local cloud-security research prototype. It lists AWS resources, runs checks, offers demos with sample data and saves Terraform plans for review. It is not production-ready or a complete cloud compliance audit. No automatic cloud repairs are verified. Credential storage and policy/region coverage still need hardening.
 
 ---
 
@@ -51,7 +51,7 @@ secureflow/
 
 ---
 
-## Quick Start (Single-Command Setup)
+## Start SecureFlow with one command
 
 To configure, compile, train the AI models, and run the database and dashboard locally:
 
@@ -223,7 +223,7 @@ authenticates the account ID, tenant ID and provider alongside the ciphertext,
 so moving an envelope between accounts/tenants/providers fails verification.
 Demo profiles discard all supplied keys and still work without this setting.
 List/register responses never return secrets or ciphertext. Queue messages
-contain only IDs, not decrypted credentials. Decryption happens just before
+contain only IDs, not decrypted credentials. Decryption happens immediately before
 validation/worker use. Credentials still exist briefly in service memory and
 are submitted to AWS if a real scan is separately started.
 
@@ -333,9 +333,9 @@ those modules as dormant references, not active capabilities. The analytics
 route contracts now describe heuristic review and optional local models instead
 of claiming applied NLP or autoencoder detection.
 
-### Dashboard UX
-- The dashboard shows a compliance overview with per-framework progress bars from `GET /api/v1/compliance/summary`, and the top five critical/high findings by CVSS with a link to the findings page. Both sections show an honest empty state when there is nothing to show — no invented scores. The summary scores only frameworks with evaluated checks: after a scan that is CIS (one row per control, PASS or FAIL), so the overview reads e.g. CIS 13% after a demo scan (1 of 8 controls pass) rather than a row of zeroes. The dashboard's compliance card is the same pass rate weighted across finished scans, and the trend chart plots one point per finished scan.
-- The vulnerabilities page is a searchable, filterable list (severity pills with counts, open/remediated status, text search across title, resource and type). Selecting a finding opens a slide-over drawer with numbered remediation steps derived from the recommendation, compliance frameworks, a copyable Terraform fix, and the review-only "Save plan for review" action. Escape, backdrop click, or the close button dismisses it.
+### Dashboard and findings
+- The dashboard shows per-framework pass rates from `GET /api/v1/compliance/summary` and up to five critical or high findings ordered by CVSS. Framework scores appear after scans evaluate controls. The overall rate uses passed checks divided by all evaluated checks across finished scans, and the trend shows each finished scan with evaluated checks.
+- Filter findings by severity or triage status, or search by title, resource ID or type. A finding opens in a drawer with available evidence, recommendations, related controls and Terraform code. Use “Save plan for review” to record a plan. Close the drawer with Escape, the close button or a click outside it.
 
 ## Running tests
 
@@ -361,8 +361,8 @@ only the intended router swap). The suite is 185 passed, 0 failed with a
 live PostgreSQL instance (149 in 1.0.2, plus 4 refresh-token tests and
 7 analysis-endpoint tests added in 1.0.3, plus 2 tests added in 1.0.4,
 plus 10 tests added in 1.0.5, plus 6 tests added in 1.0.6, plus 7
-tests added in 1.0.7) —
-without a live database, that single readiness test still fails by design,
+tests added in 1.0.7).
+Without a live database, that single readiness test still fails by design,
 since it tests readiness *with a working database*.
 Timestamps are naive UTC by design (all `DateTime` columns are
 timezone-naive); `backend/app/utils/timestamps.py` is the single place that
@@ -375,8 +375,8 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   passes AA, login facts are real.**
 - Logic (the main fix): the compliance score could never exceed 0%.
   The scan pipeline only wrote finding-derived compliance rows, and
-  every one of those is a FAIL — a row only exists when something
-  failed — so the dashboard card, the framework overview and the
+  every one of those is a FAIL. A row only exists when something
+  fails, so the dashboard card, the framework overview and the
   trend chart all read 0% after every scan, demo or real, by
   construction. No code path produced the "76% = 16/21" figure quoted
   in the 1.0.6 notes. The worker now also writes one row per CIS
@@ -394,7 +394,7 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   the same 8 control rows (4 passed / 4 failed) so a seeded database
   agrees with the pipeline.
 - UI: light-mode text colours were deepened to pass WCAG AA 4.5:1 on
-  both the paper background and white cards — accent text #46700E
+  both the paper background and white cards. Accent text #46700E
   (was 4.42:1 on paper), high #C2410C (was 3.56:1), medium #8A6100
   (was 2.94:1), low #166534 (was 3.30:1); accent bar #4D7C0F.
   The MUI palette mirrors the same values in light mode (primary
@@ -406,12 +406,11 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   controls per scan, Terraform fixes included. The Cloud Accounts page
   still claimed live credentials are stored without encryption; the
   README corrected that claim in 1.0.5 but the UI copy never caught
-  up — it now says they are sealed AES-256-GCM under
+  up. It now says they are sealed AES-256-GCM under
   CLOUD_CREDENTIALS_KEY, and real accounts cannot be registered
   without that key. The screenshot fixtures
   in `scripts/shots.mjs` used numbers the backend cannot produce
-  (CIS 68, mean CVSS 7.14); they are the real outputs now — demo scan
-  1/7, production scan 6/2, CIS 12.5, mean CVSS 6.94.
+  (CIS 68, mean CVSS 7.14); the fixtures now use backend outputs. The demo scan passed 1 check and failed 7. The production scan passed 6 and failed 2. CIS scored 12.5 and mean CVSS was 6.94.
 - Tests: 7 new tests (demo/seed CIS scores, control-token matching,
   worker control rows and counters, summary preference and fallback).
   Suite: 185 passed with a live database; without one, the same
@@ -457,10 +456,10 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   essay, Page Flows Pipedrive onboarding recording, UI Sources
   data-dense dashboard, Linear/Stripe/Vercel; saved in
   `docs/design-references-1.0.6.md`). Frosted surfaces are solid
-  now — every `backdrop-filter: blur` is gone (panels, header,
+  now. This removed all instances of `backdrop-filter: blur` (panels, header,
   drawer, modal, MUI Paper/Alert) and the surface tokens are solid
   colours in both themes. The dot-pattern canvas background
-  (`DotGridBackground`, previously misnamed `WebGLBackground` — a 2D
+  (`DotGridBackground`, previously misnamed `WebGLBackground`, a 2D
   canvas, never WebGL) is deleted; the page background is the solid
   app colour. Staggered framer-motion entrances are gone from the
   dashboard (it renders its final state immediately); the only motion
@@ -470,7 +469,7 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   are gone (solid dot + RUNNING badge), hover lifts are gone from
   cards, the login card's radial-gradient shell is gone, and the
   trend chart's gradient fill is a flat 8% accent.
-- Responsive: the login page had no mobile breakpoint — its fixed
+- Responsive: the login page had no mobile breakpoint. Its fixed
   420px form column squeezed the brand panel and overflowed a phone
   viewport. Below 768px the page now stacks (brand on top, sign-in
   card full width), verified at 390px.
@@ -485,62 +484,54 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
 
 ### 1.0.5 (21 Nov 2026)
 - Patch release. **Premium UI pass + senior logic review.**
-- Logic: demo scans are finished scans now — `GET /compliance/summary`,
+- Logic: demo scans now count as finished. `GET /compliance/summary`,
   the pass-rate history behind the forecast, and the dashboard's
   compliance score and trend chart all ignored `DEMO_COMPLETED` scans,
   so after a demo scan (the main way the app is tried) the dashboard
   showed empty states even though checks had been evaluated. All three
   now count `COMPLETED` and `DEMO_COMPLETED`; failed scans still earn
   nothing. Registration hardening: passwords must be at least 12
-  characters (the seed script's bar — the public endpoint used to accept
-  a one-character password) and a blank/whitespace-only organization
-  name is rejected with 422. A duplicate registration that loses a race
+  characters, matching the seed script. The public endpoint used to accept
+  a one-character password. A blank organization name or one made up of whitespace returns 422. A duplicate registration that loses a race
   now returns 400 like the pre-check instead of a generic 500 (the
   unique constraint is caught as `IntegrityError` at commit).
 - Logic: `GET /compliance/checks` and `GET /remediation/history` were
-  the last unbounded list endpoints — both now take the same `skip` /
+  the last unbounded list endpoints. Both now take the same `skip` /
   `limit` (default 50, max 200) contract as the scan and finding lists.
   `declarative_base` is imported from `sqlalchemy.orm`, clearing the
   `MovedIn20Warning` the suite used to emit (suite warnings 8 → 2, both
   third-party). The stale `CloudAccount.credentials` comment claiming
-  credentials are not encrypted is corrected — they are sealed AES-GCM
+  credentials are not encrypted is corrected to describe AES-GCM
   envelopes.
-- UI: the scan modal only offers *active* cloud accounts — inactive
-  ones used to appear as choices and then fail with 400 on submit — and
-  shows a hint when no active account exists. The dashboard's "finished
+- UI: the scan modal offers active cloud accounts and shows a hint when none are available. Inactive accounts previously appeared and returned 400 on submit. The dashboard's "finished
   scans" wording replaces "completed scans" where demo scans now count,
   and the trend chart's right margin is widened so the last date tick no
   longer renders clipped. The seed script's scan counts now agree with
-  the rows it inserts (7 findings, 7 failed, 0 passed — they read 3/3/12
-  while inserting 7 findings and 7 failed checks, so the scans page,
-  findings page and compliance overview disagreed about one seeded scan).
-- Docker: backend build not retried — still environmentally blocked in
+  the rows it inserts (7 findings, 7 failed, 0 passed). The script previously reported 3/3/12 for the same rows, so the scans page, findings page and compliance overview disagreed about one seeded scan.
+- Docker: the backend build remained blocked in
   this VM (overlayfs mount error + Docker Hub EOF through the sandbox
   egress proxy, never reaching any repo layer), as established in
   round 7.
 
 ### 1.0.4 (21 Nov 2026)
 - Patch release. **Premium UI/UX pass + senior logic review.**
-- UI: signed-in users are never shown the login form again — `/login`
+- UI: signed-in users are redirected from the login form. `/login`
   redirects to the dashboard when a token exists, and unknown routes send
   signed-in users to the dashboard instead of `/login`. Login labels are
   wired to their inputs and the scan-modal account select has a labelled
   control (screen-reader/keyboard polish). Removed dead code: the
   orphaned `frontend/src/components/common/{Layout,Sidebar,Header}.tsx`
-  (nothing imported them; `App.tsx` ships its own navigation header) —
-  deleted with a real `git rm`, so the next push removes them from the
-  remote too.
+  (`App.tsx` provides its own navigation header). Running `git rm` staged the deletions for the next push.
 - UI (from a real headless render of the live app): the finding drawer
   slid *under* the sticky navigation header (z-index 61 vs 100), so its
-  title was clipped — overlay and drawer now sit at 200/201. Dashboard
+  title was clipped. The overlay and drawer now sit at 200/201. Dashboard
   charts no longer animate in: on a theme toggle recharts re-mounted and
   the 1.5s grow-in left the severity chart visibly empty for seconds;
   bars and trend now render instantly.
 - Logic: the FastAPI app version is now read from `settings.VERSION`
   (single source of truth, pinned by a test) instead of a second hardcoded
   literal. Cloud-account registration rejects blank/whitespace-only names
-  and names over the 100-char column as 400s — the first used to be stored
-  as `""`, the second failed at commit time as a 500. All seven Pydantic
+  and names over the 100-char column with HTTP 400. Blank names were previously stored as `""`. Long names failed at commit time with HTTP 500. All seven Pydantic
   `class Config` blocks migrate to `model_config = ConfigDict(...)` /
   `SettingsConfigDict` (six schemas plus `Settings` itself), clearing the
   Pydantic v2 deprecation warnings the suite used to emit (v3 will remove
@@ -548,8 +539,7 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   Round-6 fixes re-verified still holding: `POST /auth/refresh`,
   authenticated analysis endpoints, 400s for bad payloads, logout keeping
   theme/notification preferences.
-- Docker: backend build retried in this VM — still fails, environmental,
-  not a repo problem (see below).
+- Docker: the backend build still failed when retried in this VM. See the environment details below.
 
 ### 1.0.3 (21 Nov 2026)
 - Patch release. **Premium UI pass + senior logic review.**
@@ -561,12 +551,9 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   has a sticky glass header and an animated CVSS gauge; scans show a
   breathing RUNNING dot, shimmering progress and a spring-animated
   trigger modal; notifications rebuilt on the Nexus glass system.
-- Logic: `POST /auth/refresh` added — refresh tokens were minted but had
-  no exchange endpoint, so sessions died after 30 minutes; the frontend
-  now retries once on 401 via a refresh interceptor. The two analysis
+- Logic: `POST /auth/refresh` provides an exchange endpoint for refresh tokens. Sessions previously ended after 30 minutes. The frontend now retries once on 401 via a refresh interceptor. The two analysis
   endpoints (`/vulnerabilities/analyze-log`, `/analyze-metrics`) were the
-  only unauthenticated routes — they now require a token, and bad metric
-  payloads return 400 instead of a bare 500. Unknown severity/status
+  only unauthenticated routes. They now require a token and return HTTP 400 for invalid metric payloads. Unknown severity/status
   filters return 400 instead of a silently empty list. Remediation plans
   are idempotent (re-saving returns the pending plan, not a duplicate
   row). Cloud-account duplicate names are matched case-insensitively.
@@ -584,8 +571,7 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   `app/remediation/auto_remediate.py` and `ansible_playbooks.py`,
   `app/services/reporting_service.py`, `app/utils/validators.py` and
   `cache.py`, and `frontend/src/store/index.ts` (Redux store, never
-  wired to a Provider) — deleting files cannot be delivered by the
-  snapshot-push workflow, which cannot do deletions, and removing the
+  wired to a Provider). The snapshot-push workflow cannot delete files, and removing the
   Redux dependencies while `store/index.ts` still exists on the remote
   would break the remote build. They are inert and unreferenced.
 
@@ -599,8 +585,8 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   instance.
 - `scripts/seed_database.py` failed as documented (`python
   scripts/seed_database.py` from the repo root raised `ModuleNotFoundError:
-  No module named 'app'` — the `sys.path` fix-up ran after the first
-  `app.*` import). The path fix-up now runs first.
+  No module named 'app'`). The path fix-up now runs before the first
+  `app.*` import.
 - Frontend: severity/status badge borders now render (the old code appended
   an alpha suffix to a `var(--...)` colour, which is invalid CSS, so badges
   were borderless); framework names render fully (`NIST_800_53` showed as
@@ -615,7 +601,7 @@ produces them, after the deprecated `datetime.utcnow()` was removed.
   2.12.0 → 2.15.0, axios 1.20.0 → 1.21.1, lucide-react 1.76.0 → 1.77.0,
   react-redux 9.3.0 → 9.3.1. Deliberately left: python-dateutil 4.0.0
   (major), MUI 5 → 9, React 18 → 19, react-router 6 → 7, recharts 2 → 3,
-  Vite 5 → 8, TypeScript 5 → 7 — all majors, out of scope for a patch.
+  Vite 5 → 8, TypeScript 5 → 7. These major upgrades were outside the patch scope.
   `celery`/`redis` were added to `requirements-lite.txt`: the API imports
   scan tasks at startup, so a lite install could not boot it.
 

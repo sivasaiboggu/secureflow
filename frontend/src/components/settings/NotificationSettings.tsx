@@ -60,8 +60,8 @@ export function NotificationSettings() {
         </form>
       </section>
       <aside className="ledger">
-        <SectionHeading title="Where these settings apply" />
-        <p className="muted section-body">These choices stay on this browser. Alert delivery and device sync require server support.</p>
+        <SectionHeading title="Browser storage" />
+        <p className="muted section-body">This browser stores your choices. Alert delivery and device sync require server support.</p>
       </aside>
     </div>
   </div>;

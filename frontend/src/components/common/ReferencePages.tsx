@@ -5,7 +5,7 @@ export function ReferencePage({ kind, returnTo }: { kind: 'privacy' | 'usage'; r
   const privacy = kind === 'privacy';
   return <div className="page">
     <PageHeader title={privacy ? 'Data and privacy' : 'Usage scope'}
-      description={privacy ? 'How this workspace handles data.' : 'What a SecureFlow result covers.'} />
+      description={privacy ? 'See what the workspace stores and where.' : 'See what scans and results cover.'} />
     <div className="ledger reference-copy">
       {privacy ? <>
         <p>A SecureFlow deployment stores user accounts, cloud account records, scan results and saved remediation plans. The browser keeps sign-in tokens until sign-out or session reset. Theme and notification choices stay in the browser.</p>

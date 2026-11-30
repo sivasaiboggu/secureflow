@@ -38,6 +38,8 @@ interface Snapshot {
 }
 
 interface TrendPoint { date: string | null; score: number; sample: boolean }
+const numberFormat = new Intl.NumberFormat();
+const scoreFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const severities = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 const fullDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -68,7 +70,7 @@ function ComplianceTrend({ points }: { points: TrendPoint[] }) {
     <details className="chart-values">
       <summary>Scan values</summary>
       <ul>{points.map((point, index) => <li key={index} className="line-row">
-        <span>{point.date ? fullDate.format(new Date(point.date)) : 'Date unavailable'}{point.sample && ' · Sample'}</span>
+        <span>{point.date ? fullDate.format(new Date(point.date)) : 'Date unavailable'}{point.sample && ' (sample scan)'}</span>
         <strong className="number">{point.score}%</strong>
       </li>)}</ul>
     </details>
@@ -107,7 +109,7 @@ export function Dashboard() {
         updated: new Date(),
       });
     } catch (error) {
-      if (!signal?.aborted) setError(apiMessage(error, 'Could not load cloud posture. Try refreshing.'));
+      if (!signal?.aborted) setError(apiMessage(error, 'Could not load cloud posture.'));
     } finally {
       if (currentRequest.current === request) {
         currentRequest.current = null;
@@ -128,10 +130,10 @@ export function Dashboard() {
     };
   }, [refresh]);
 
-  const header = <PageHeader title="Cloud posture" description="Evaluated checks and findings across your cloud scans."
+  const header = <PageHeader title="Cloud posture" description="Review checks and findings from your cloud scans."
     action={<>
       {snapshot && <span className="refresh-status"><Status>{error ? 'Refresh failed' : 'Auto-refresh'}</Status><time className="meta" dateTime={snapshot.updated.toISOString()}>Updated {shortTime.format(snapshot.updated)}</time></span>}
-      <button className="button" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? 'Refreshing…' : 'Refresh'}</button>
+      <button className="button" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? 'Refreshing…' : error ? 'Retry refresh' : 'Refresh'}</button>
     </>} />;
 
   if (!snapshot) return <div className="page">{header}{loading ? <LoadingSpinner label="Loading cloud posture…" /> : <Notice tone="error">{error}</Notice>}</div>;
@@ -158,31 +160,31 @@ export function Dashboard() {
     {error && <Notice tone="error">Showing data from the last successful refresh. {error}</Notice>}
     <div className="stack-lg">
       <dl className="posture-totals" aria-label="Scan totals">
-        <div><dt>Scan runs</dt><dd className="number">{scans.length}</dd></div>
-        <div><dt>Open findings</dt><dd className="number">{summary?.total_open_vulnerabilities ?? activeFindings.length}</dd></div>
-        <div><dt>Critical open</dt><dd className="number" data-tone="error">{count('CRITICAL')}</dd></div>
-        <div><dt>Scans running</dt><dd className="number">{scans.filter(scan => ['PENDING', 'RUNNING'].includes(scan.status)).length}</dd></div>
+        <div><dt>Scan runs</dt><dd className="number">{numberFormat.format(scans.length)}</dd></div>
+        <div><dt>Open findings</dt><dd className="number">{numberFormat.format(summary?.total_open_vulnerabilities ?? activeFindings.length)}</dd></div>
+        <div><dt>Open critical findings</dt><dd className="number" data-tone="error">{numberFormat.format(count('CRITICAL'))}</dd></div>
+        <div><dt>Scans running</dt><dd className="number">{numberFormat.format(scans.filter(scan => ['PENDING', 'RUNNING'].includes(scan.status)).length)}</dd></div>
       </dl>
       <div className="split dashboard-top">
         <section className="ledger posture-block" aria-labelledby="pass-rate-heading">
-          <SectionHeading title="Compliance over time" id="pass-rate-heading" action={<TextLink to="/policies">Policy checks</TextLink>} />
+          <SectionHeading title="Compliance over time" id="pass-rate-heading" action={<TextLink to="/policies">Review checks</TextLink>} />
           <div className="posture-inner">
             <div className="posture-reading">
               <div><p className="posture-label">Check pass rate</p>
-                <p className="posture-number number">{rate === null ? '—' : <>{rate}<span>%</span></>}</p></div>
+                <p className={rate === null ? 'posture-unavailable' : 'posture-number number'}>{rate === null ? 'Unavailable' : <>{rate}<span>%</span></>}</p></div>
               <div><p className="muted">{checks ? `${passed} of ${checks} checks passed across finished scans.` : 'No checks have been evaluated yet.'}</p>
-              {points.some(point => point.sample) && <p className="meta">Includes checks from sample scans.</p>}
+              {points.some(point => point.sample) && <p className="meta">Includes sample checks.</p>}
               {rate === null && <TextLink to="/settings/accounts">Set up a cloud account</TextLink>}</div>
             </div>
             <ComplianceTrend points={points} />
           </div>
         </section>
         <section className="ledger priority-ledger">
-          <SectionHeading title="Priority findings" action={<TextLink to="/vulnerabilities">All findings</TextLink>} />
+          <SectionHeading title="Priority findings" action={<TextLink to="/vulnerabilities">View findings</TextLink>} />
           {priority.length ? <ul>{priority.map(finding => <li key={finding.id}>
             <Link to={`/vulnerabilities?${new URLSearchParams({ finding: finding.id })}`} className="line-row priority-row">
               <span><span className="row-title">{finding.title}</span><small>{finding.resource_type} / {finding.resource_id}</small></span>
-              <span className="priority-score"><Severity value={finding.severity} />{finding.cvss_score != null && <strong className="number">{finding.cvss_score.toFixed(1)}</strong>}</span>
+              <span className="priority-score"><Severity value={finding.severity} />{finding.cvss_score != null && <strong className="number">{scoreFormat.format(finding.cvss_score)}</strong>}</span>
             </Link>
           </li>)}</ul> : <EmptyState title="No critical or high findings found"><p>Findings from finished scans appear here.</p></EmptyState>}
         </section>
@@ -191,19 +193,19 @@ export function Dashboard() {
         <section className="ledger">
           <SectionHeading title="Open findings by severity" />
           <dl className="severity-list">{severities.map(severity => <div key={severity} className="line-row">
-            <dt>{severityLabels[severity]}</dt><dd><Meter value={count(severity) / maxSeverity * 100} label={`${count(severity)} ${severityLabels[severity].toLowerCase()} findings`} tone={severityTones[severity]} /><strong className="number">{count(severity)}</strong></dd>
+            <dt>{severityLabels[severity]}</dt><dd><Meter value={count(severity) / maxSeverity * 100} label={`${count(severity)} ${severityLabels[severity].toLowerCase()} findings`} tone={severityTones[severity]} /><strong className="number">{numberFormat.format(count(severity))}</strong></dd>
           </div>)}</dl>
-          {summary && summary.total_open_vulnerabilities > 0 && <p className="meta section-body">Average CVSS {summary.average_cvss_score.toFixed(1)}</p>}
+          {summary && summary.total_open_vulnerabilities > 0 && <p className="meta section-body">Average CVSS {scoreFormat.format(summary.average_cvss_score)}</p>}
         </section>
         <section className="ledger">
-          <SectionHeading title="Framework scores" action={<TextLink to="/policies">View results</TextLink>} />
+          <SectionHeading title="Framework scores" />
           {frameworkEntries.length ? <dl>{frameworkEntries.map(([name, score]) => <div key={name} className="line-row framework-row">
             <dt>{name.replace(/_/g, ' ')}</dt><dd className="meter-row"><Meter value={score} label={`${name} pass rate`} /><strong className="number">{score.toFixed(1).replace(/\.0$/, '')}%</strong></dd>
           </div>)}</dl> : <EmptyState title={frameworks ? 'No framework scores yet' : 'Framework scores unavailable'}><p>{frameworks ? 'Scores appear after a scan evaluates controls.' : 'Refresh to try loading the scores again.'}</p></EmptyState>}
         </section>
         <section className="ledger">
           <SectionHeading title="Open findings by resource" />
-          {resources.length ? <dl>{resources.map(([resource, total]) => <div className="line-row" key={resource}><dt>{resource}</dt><dd className="number">{total}</dd></div>)}</dl>
+          {resources.length ? <dl>{resources.map(([resource, total]) => <div className="line-row" key={resource}><dt>{resource}</dt><dd className="number">{numberFormat.format(total)}</dd></div>)}</dl>
             : <EmptyState title={summary ? 'No resource breakdown yet' : 'Resource breakdown unavailable'} />}
         </section>
       </div>

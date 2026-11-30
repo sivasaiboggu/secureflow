@@ -79,10 +79,10 @@ export function Login() {
       </section>
       <section className="login-intro">
         <h2>AWS security console</h2>
-        <p className="muted">Review what your scans found and record how you’re handling each issue.</p>
+        <p className="muted">Check AWS resources, review findings and save Terraform plans for review.</p>
         <ul className="login-capabilities">
           <li><ScanLine size={18} aria-hidden="true" /><span><strong>Run a scan</strong><small>Check resources in a connected AWS account.</small></span></li>
-          <li><ShieldAlert size={18} aria-hidden="true" /><span><strong>Triage findings</strong><small>Review evidence and save Terraform plans.</small></span></li>
+          <li><ShieldAlert size={18} aria-hidden="true" /><span><strong>Triage findings</strong><small>Read evidence and update triage status.</small></span></li>
           <li><ListChecks size={18} aria-hidden="true" /><span><strong>Review policy checks</strong><small>See which CIS controls passed by scan.</small></span></li>
         </ul>
       </section>
