@@ -133,7 +133,8 @@ export function Dashboard() {
   const header = <PageHeader title="Cloud posture" description="Review checks and findings from your cloud scans."
     action={<>
       {snapshot && <span className="refresh-status"><Status>{error ? 'Refresh failed' : 'Auto-refresh'}</Status><time className="meta" dateTime={snapshot.updated.toISOString()}>Updated {shortTime.format(snapshot.updated)}</time></span>}
-      <button className="button" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? 'Refreshing…' : error ? 'Retry refresh' : 'Refresh'}</button>
+      <Link className="button primary" to="/vulnerabilities">View findings</Link>
+      <button className="button" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? 'Refreshing…' : error ? 'Retry' : 'Refresh'}</button>
     </>} />;
 
   if (!snapshot) return <div className="page">{header}{loading ? <LoadingSpinner label="Loading cloud posture…" /> : <Notice tone="error">{error}</Notice>}</div>;
@@ -166,6 +167,15 @@ export function Dashboard() {
         <div><dt>Scans running</dt><dd className="number">{numberFormat.format(scans.filter(scan => ['PENDING', 'RUNNING'].includes(scan.status)).length)}</dd></div>
       </dl>
       <div className="split dashboard-top">
+        <section className="ledger priority-ledger">
+          <SectionHeading title="Priority findings" />
+          {priority.length ? <ul>{priority.map(finding => <li key={finding.id}>
+            <Link to={`/vulnerabilities?${new URLSearchParams({ finding: finding.id })}`} className="line-row priority-row">
+              <span><span className="row-title">{finding.title}</span><small>{finding.resource_type} / {finding.resource_id}</small></span>
+              <span className="priority-score"><Severity value={finding.severity} />{finding.cvss_score != null && <strong className="number">{scoreFormat.format(finding.cvss_score)}</strong>}</span>
+            </Link>
+          </li>)}</ul> : <EmptyState title="No critical or high findings found"><p>Findings from finished scans appear here.</p></EmptyState>}
+        </section>
         <section className="ledger posture-block" aria-labelledby="pass-rate-heading">
           <SectionHeading title="Compliance over time" id="pass-rate-heading" action={<TextLink to="/policies">Review checks</TextLink>} />
           <div className="posture-inner">
@@ -178,15 +188,6 @@ export function Dashboard() {
             </div>
             <ComplianceTrend points={points} />
           </div>
-        </section>
-        <section className="ledger priority-ledger">
-          <SectionHeading title="Priority findings" action={<TextLink to="/vulnerabilities">View findings</TextLink>} />
-          {priority.length ? <ul>{priority.map(finding => <li key={finding.id}>
-            <Link to={`/vulnerabilities?${new URLSearchParams({ finding: finding.id })}`} className="line-row priority-row">
-              <span><span className="row-title">{finding.title}</span><small>{finding.resource_type} / {finding.resource_id}</small></span>
-              <span className="priority-score"><Severity value={finding.severity} />{finding.cvss_score != null && <strong className="number">{scoreFormat.format(finding.cvss_score)}</strong>}</span>
-            </Link>
-          </li>)}</ul> : <EmptyState title="No critical or high findings found"><p>Findings from finished scans appear here.</p></EmptyState>}
         </section>
       </div>
       <div className="split dashboard-breakdowns">

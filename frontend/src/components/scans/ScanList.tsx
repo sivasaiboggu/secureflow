@@ -119,7 +119,7 @@ export function ScanList() {
     <div className="stack">
       <p className="scope-note">Demo scans use sample data. Completed runs cover implemented checks.</p>
       {scanError && <Notice tone="error">{scanError}{scans && ' Showing the last successful load.'}
-        <div><button type="button" className="text-link" onClick={() => setRevision(previous => previous + 1)}>Retry</button></div>
+        <div><button type="button" className="text-link" onClick={() => { setScanError(''); setRevision(previous => previous + 1); }}>Retry</button></div>
       </Notice>}
       <section className="ledger">
         <SectionHeading title="Scan history" action={scans && <span className="meta">{scans.length} shown</span>} />

@@ -39,15 +39,19 @@ export function PolicyChecks() {
   const [scans, setScans] = useState<Scan[]>([]);
   const [checks, setChecks] = useState<Check[] | null>(null);
   const [scanError, setScanError] = useState(false);
+  const [scansLoading, setScansLoading] = useState(true);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const request = new AbortController();
+    setScansLoading(true);
+    setScanError(false);
     api.get<Scan[]>('/scans', { signal: request.signal }).then(({ data }) => {
       setScans(data.filter(item => ['COMPLETED', 'DEMO_COMPLETED'].includes(item.status)));
       setScanError(false);
-    }).catch(() => { if (!request.signal.aborted) setScanError(true); });
+    }).catch(() => { if (!request.signal.aborted) setScanError(true); })
+      .finally(() => { if (!request.signal.aborted) setScansLoading(false); });
     return () => request.abort();
   }, [reload]);
 
@@ -94,13 +98,14 @@ export function PolicyChecks() {
               <option value="">Any outcome</option><option value="FAIL">Failed</option><option value="PASS">Passed</option>
             </select>
           </div>
-          {scanError && <p className="meta" role="status">Could not load the scan list. <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry scan list</button></p>}
+          {scansLoading && <p className="meta" role="status">Loading scan runs…</p>}
+          {scanError && <p className="meta" role="status">Could not load the scan list. <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry</button></p>}
           <p className="meta">Expand a check to inspect its evidence.</p>
         </div>
       </section>
       <section className="ledger">
         <SectionHeading title="Results" />
-        {error ? <Notice tone="error">{error} <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry checks</button></Notice>
+        {error ? <Notice tone="error">{error} <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry</button></Notice>
           : !checks ? <LoadingSpinner label="Loading policy checks…" />
             : checks.length === 0 ? <EmptyState title="No checks in this view"><p>Change the filters or run a scan to collect results.</p></EmptyState>
               : <ul className="policy-results">{checks.slice(0, pageSize).map(check => <li key={check.id}>

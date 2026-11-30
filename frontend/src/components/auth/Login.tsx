@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, ListChecks, ScanLine, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod/mini';
 import { api, apiUnavailableReason, safeReturnTo, storeSession } from '../../services/api';
@@ -58,16 +58,16 @@ export function Login() {
         <div className="login-form">
           <div><h1>Sign in</h1><p className="muted">Use your organization’s SecureFlow account.</p></div>
           {query.has('expired') && <Notice>Your session ended. Sign in to return to your last view.</Notice>}
-          {error && <Notice tone="error">{error}</Notice>}
+          {error && <div id="login-error"><Notice tone="error">{error}</Notice></div>}
           <form className="stack" onSubmit={handleLogin} aria-busy={loading}>
             <div className="field">
               <label htmlFor="login-email">Email address</label>
-              <input id="login-email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={event => setEmail(event.target.value)} />
+              <input id="login-email" type="email" autoComplete="username" aria-describedby={error ? 'login-error' : undefined} autoCapitalize="none" spellCheck={false} required value={email} onChange={event => setEmail(event.target.value)} />
             </div>
             <div className="field">
               <label htmlFor="login-password">Password</label>
               <div className="password-field">
-                <input id="login-password" type={visible ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
+                <input id="login-password" type={visible ? 'text' : 'password'} autoComplete="current-password" aria-describedby={error ? 'login-error' : undefined} required value={password} onChange={event => setPassword(event.target.value)} />
                 <button type="button" className="button icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(value => !value)}>
                   {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                 </button>
@@ -78,13 +78,10 @@ export function Login() {
         </div>
       </section>
       <section className="login-intro">
+        <ShieldCheck size={48} strokeWidth={1.5} aria-hidden="true" />
         <h2>AWS security console</h2>
         <p className="muted">Check AWS resources, review findings and save Terraform plans for review.</p>
-        <ul className="login-capabilities">
-          <li><ScanLine size={18} aria-hidden="true" /><span><strong>Run a scan</strong><small>Check resources in a connected AWS account.</small></span></li>
-          <li><ShieldAlert size={18} aria-hidden="true" /><span><strong>Triage findings</strong><small>Read evidence and update triage status.</small></span></li>
-          <li><ListChecks size={18} aria-hidden="true" /><span><strong>Review policy checks</strong><small>See which CIS controls passed by scan.</small></span></li>
-        </ul>
+
       </section>
     </div>
     <footer className="login-footer">

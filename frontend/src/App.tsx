@@ -8,14 +8,16 @@ import { ThemeButton } from './components/common/ThemeButton';
 import { clearAuthKeys } from './services/api';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { ToastProvider } from './components/common/ToastContext';
-import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow/latin-700.css';
 import './index.css';
 
 const groups = [
   { label: 'Workspace', links: [
     { label: 'Overview', path: '/dashboard', icon: LayoutDashboard },
-    { label: 'Scans', path: '/scans', icon: ScanLine },
     { label: 'Findings', path: '/vulnerabilities', icon: ShieldAlert },
+    { label: 'Scans', path: '/scans', icon: ScanLine },
     { label: 'Policy checks', path: '/policies', icon: ListChecks },
     { label: 'Analytics', path: '/analytics', icon: Activity },
   ] },
@@ -70,6 +72,7 @@ function ConsoleHeader() {
     </div>
     <nav aria-label="Main navigation" className="side-navigation">
       {groups.map(({ label, links }) => <div className="nav-group" key={label}>
+        <span className="nav-group-label">{label}</span>
         {links.map(({ label: name, path, icon: Icon }) =>
           <NavLink key={path} to={path} className="side-link"><Icon size={16} aria-hidden="true" /><span>{name}</span></NavLink>
         )}

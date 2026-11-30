@@ -37,7 +37,7 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 }
 
 export function Status({ children, tone = 'neutral' }: { children: ReactNode; tone?: string }) {
-  return <span className="status" data-tone={tone}><span aria-hidden="true" />{children}</span>;
+  return <span className="status" data-tone={tone}>{children}</span>;
 }
 
 export const severityLabels: Readonly<Record<string, string>> = {
@@ -70,12 +70,12 @@ export function Sheet({ title, closeLabel, onClose, drawer = false, children }: 
     const element = dialog.current;
     if (!element) return;
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflowY;
     element.showModal();
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflowY = 'hidden';
     return () => {
       element.close();
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflowY = previousOverflow;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
   }, []);
