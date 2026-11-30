@@ -97,14 +97,14 @@ export function CloudAccounts() {
       <section className="ledger">
         <SectionHeading title="Register an account" />
         <form className="stack section-body" onSubmit={register} aria-busy={submitting}>
-          {message && <Notice tone="success">{message}<div><TextLink to="/scans">Go to scans</TextLink></div></Notice>}
+          {message && <Notice tone="success">{message}<div><TextLink to="/scans">View scans</TextLink></div></Notice>}
           {error && <Notice tone="error">{error}</Notice>}
           <div className="field">
             <label htmlFor="account-name">Account name</label>
             <input id="account-name" placeholder="Production AWS Account" required value={name} onChange={event => setName(event.target.value)} />
           </div>
           <label className="check-line"><input type="checkbox" checked={demo} onChange={event => setDemo(event.target.checked)} />
-            <span><strong>Use sample data</strong><small className="row-title">Runs a demo without connecting to AWS.</small></span>
+            <span><strong>Use sample data</strong><small className="row-title">Run a demo without connecting to AWS.</small></span>
           </label>
           <div className="field">
             <label htmlFor="aws-access-key">AWS access key ID</label>

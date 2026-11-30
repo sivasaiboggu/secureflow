@@ -117,16 +117,16 @@ export function ScanList() {
     <PageHeader title="Scans" description="Run checks against a cloud account and follow each run."
       action={<button type="button" className="button primary" onClick={openModal}><Plus size={18} aria-hidden="true" />New scan</button>} />
     <div className="stack">
-      <p className="scope-note">Demo scans use sample data. Failed runs have no complete result. Completed runs cover the checks SecureFlow implements.</p>
+      <p className="scope-note">Demo scans use sample data. Completed runs cover implemented checks.</p>
       {scanError && <Notice tone="error">{scanError}{scans && ' Showing the last successful load.'}
         <div><button type="button" className="text-link" onClick={() => setRevision(previous => previous + 1)}>Retry</button></div>
       </Notice>}
       <section className="ledger">
         <SectionHeading title="Scan history" action={scans && <span className="meta">{scans.length} shown</span>} />
         {!scans && !scanError && <LoadingSpinner label="Loading scan history…" />}
-        {scans?.length === 0 && <EmptyState title="No scans yet"><p>Choose a cloud account to run its first checks.</p><button type="button" className="text-link" onClick={openModal}>Start a scan</button></EmptyState>}
-        {!!scans?.length && <div className="table-wrap" tabIndex={0} role="region" aria-label="Scan history table">
-          <table className="ledger-table scan-table">
+        {scans?.length === 0 && <EmptyState title="No scans yet"><p>Start a new scan to check a cloud account.</p></EmptyState>}
+        {!!scans?.length && <div className="table-wrap">
+          <table className="ledger-table scan-table" aria-label="Scan history">
             <thead><tr><th scope="col">Cloud account</th><th scope="col">Status</th><th scope="col">Progress</th><th scope="col">Findings</th><th scope="col">Started</th><th scope="col">Results</th></tr></thead>
             <tbody>{scans.map(scan => {
               const account = accounts.find(account => account.id === scan.cloud_account_id);
@@ -134,14 +134,14 @@ export function ScanList() {
               const finished = scan.status === 'COMPLETED' || scan.status === 'DEMO_COMPLETED';
               return <tr key={scan.id}>
                 <td><span className="row-title" title={scan.cloud_account_id}>{account?.name || scan.cloud_account_id}</span><small className="mono" title={scan.id}>{scan.id.slice(0, 12)}{scan.id.length > 12 && '…'}</small>
-                  <small className="table-mobile-detail">{Math.round(scan.progress)}% · {finished ? `${scan.vulnerabilities_found} findings` : scan.status === 'FAILED' ? 'Run failed' : 'Results pending'}</small>
+                  <small className="table-mobile-detail">{Math.round(scan.progress)}% complete. {finished ? `${scan.vulnerabilities_found} findings` : scan.status === 'FAILED' ? 'Run failed' : 'Results pending'}</small>
                   <small className="table-mobile-detail">{dateTime.format(new Date(scan.created_at))}</small>
                   {finished && <span className="table-mobile-detail"><TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink></span>}</td>
                 <td><Status tone={status.tone}>{status.label}</Status></td>
                 <td><div className="meter-row"><Meter value={scan.progress} label={`Progress for scan ${scan.id}`} tone={status.tone} /><span className="number">{Math.round(scan.progress)}%</span></div></td>
-                <td className="number">{finished ? scan.vulnerabilities_found : '—'}</td>
+                <td className="number">{finished ? scan.vulnerabilities_found : 'Unavailable'}</td>
                 <td><time dateTime={scan.created_at}>{dateTime.format(new Date(scan.created_at))}</time></td>
-                <td>{finished ? <TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink> : '—'}</td>
+                <td>{finished ? <TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink> : scan.status === 'FAILED' ? 'Unavailable' : 'Pending'}</td>
               </tr>;
             })}</tbody>
           </table>
@@ -154,7 +154,7 @@ export function ScanList() {
           <label htmlFor="scan-account-select">Cloud account</label>
           <select id="scan-account-select" value={selectedAccount} onChange={event => setSelectedAccount(event.target.value)} required disabled={accountsLoading || submitting || !!accountError}>
             <option value="">{accountsLoading ? 'Loading accounts…' : 'Choose an account'}</option>
-            {activeAccounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.provider.toUpperCase()}</option>)}
+            {activeAccounts.map(account => <option key={account.id} value={account.id}>{account.name} ({account.provider.toUpperCase()})</option>)}
           </select>
         </div>
         {!accountsLoading && !accountError && !activeAccounts.length && <EmptyState title="No active cloud accounts"><TextLink to="/settings/accounts">Register an account</TextLink></EmptyState>}

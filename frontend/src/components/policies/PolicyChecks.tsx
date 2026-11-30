@@ -76,7 +76,7 @@ export function PolicyChecks() {
     <PageHeader title="Policy checks" description="Review control results and resource evidence from finished scans." />
     <div className="policy-layout">
       <section className="ledger policy-filters">
-        <SectionHeading title="Scope" />
+        <SectionHeading title="Filters" />
         <div className="section-body stack">
           <div className="field">
             <label htmlFor="policy-scan">Scan run</label>
@@ -84,7 +84,7 @@ export function PolicyChecks() {
               <option value="">All finished scans</option>
               {scan && !scans.some(item => item.id === scan) && <option value={scan}>Scan {scan.slice(0, 8)}</option>}
               {scans.map(item => <option key={item.id} value={item.id}>
-                {item.completed_at ? checkedAt(item.completed_at) : 'Date unavailable'} · {item.id.slice(0, 8)}{item.status === 'DEMO_COMPLETED' ? ' · Sample' : ''}
+                {item.completed_at ? checkedAt(item.completed_at) : 'Date unavailable'} ({item.id.slice(0, 8)}{item.status === 'DEMO_COMPLETED' ? ', sample' : ''})
               </option>)}
             </select>
           </div>
@@ -94,16 +94,16 @@ export function PolicyChecks() {
               <option value="">Any outcome</option><option value="FAIL">Failed</option><option value="PASS">Passed</option>
             </select>
           </div>
-          {scanError && <p className="meta" role="status">Could not load the scan list. <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry</button></p>}
-          <p className="meta">Control results reflect the selected scan. Resource evidence lists individual observations.</p>
+          {scanError && <p className="meta" role="status">Could not load the scan list. <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry scan list</button></p>}
+          <p className="meta">Expand a check to inspect its evidence.</p>
         </div>
       </section>
       <section className="ledger">
         <SectionHeading title="Results" />
-        {error ? <Notice tone="error">{error} <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry</button></Notice>
+        {error ? <Notice tone="error">{error} <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry checks</button></Notice>
           : !checks ? <LoadingSpinner label="Loading policy checks…" />
             : checks.length === 0 ? <EmptyState title="No checks in this view"><p>Change the filters or run a scan to collect results.</p></EmptyState>
-              : <ul className="policy-results">{checks.slice(0, pageSize).map((check, index) => <li key={check.id} style={{ '--row-delay': `${Math.min(index, 4) * 40}ms` } as React.CSSProperties}>
+              : <ul className="policy-results">{checks.slice(0, pageSize).map(check => <li key={check.id}>
                 <details className="policy-check">
                   <summary>
                     <span className="policy-id">{check.framework.replace(/_/g, ' ')} {check.control_id}</span>
@@ -111,7 +111,11 @@ export function PolicyChecks() {
                     <Status tone={check.status === 'PASS' ? 'success' : 'error'}>{check.status === 'PASS' ? 'Passed' : 'Failed'}</Status>
                   </summary>
                   <div className="policy-evidence stack">
-                    <p className="meta">{check.control_level ? 'Control result' : 'Resource evidence'} · Scan {check.scan_id.slice(0, 8)}{check.sample ? ' · Sample scan' : ''}{check.checked_at ? ' · ' + checkedAt(check.checked_at) : ''}</p>
+                    <ul className="policy-meta meta">
+                      <li>{check.control_level ? 'Control result' : 'Resource evidence'}</li>
+                      <li>{check.sample ? 'Sample scan' : 'Scan'} {check.scan_id.slice(0, 8)}</li>
+                      {check.checked_at && <li>{checkedAt(check.checked_at)}</li>}
+                    </ul>
                     {check.control_level && check.status === 'PASS' ? <p>Account scope</p>
                       : <ul>{(check.violating_resources.length ? check.violating_resources : [check.resource_id]).map(resource => <li key={resource}>
                         <Link className="text-link" to={`/vulnerabilities?${new URLSearchParams({ q: resource })}`}>{resource}</Link>

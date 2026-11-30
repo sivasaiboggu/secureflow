@@ -25,19 +25,24 @@
   --space-20: 80px;
   --radius-control: 6px;
   --radius-sheet: 12px;
-  --type-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  --type-family: system-ui, sans-serif;
+  --type-data: "JetBrains Mono Variable", ui-monospace, monospace;
   --type-body: 1rem;
+  --type-control: .875rem;
+  --type-section: clamp(1.125rem, 1rem + .35vw, 1.375rem);
+  --type-detail: 1.0625rem;
+  --type-total: 1.875rem;
+  --type-unit: .56em;
+  --weight-regular: 400;
+  --weight-semibold: 650;
+  --weight-bold: 700;
   --type-caption: .8125rem;
-  --type-title: clamp(2rem, 1.55rem + 2vw, 3.25rem);
+  --type-title: clamp(2rem, 1.6rem + 1.65vw, 3rem);
   --type-display: clamp(2.5rem, 1.7rem + 3vw, 4.5rem);
   --motion-press: 150ms;
-  --motion-view: 220ms;
-  --motion-drawer: 240ms;
-  --motion-meter: 320ms;
-  --motion-stagger: 40ms;
-  --elevation-0: none;
-  --elevation-1: inset 0 0 0 1px var(--line), 0 2px 4px #080e1712;
-  --elevation-2: inset 0 0 0 1px var(--line), 0 12px 20px #080e1726, 0 24px 56px #080e1733;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow: #080e1733;
+  --elevation-2: 0 16px 40px var(--shadow);
 }
 :root, [data-theme="dark"] {
   --canvas: #111a27;
