@@ -25,6 +25,8 @@ def trigger_new_scan(payload: ScanCreate, db: Session = Depends(get_db), current
             "code": "QUEUE_ACCEPTANCE_UNKNOWN", "scan_id": error.scan_id,
             "message": str(error)
         }) from None
+    except CredentialStorageError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from None
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception:
@@ -86,7 +88,10 @@ def register_cloud_account(payload: CloudAccountCreate, db: Session = Depends(ge
 @router.get("/cloud-accounts", response_model=List[CloudAccountResponse])
 def list_cloud_accounts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Returns active cloud connector credentials registered inside user's tenant organization"""
-    accounts = db.query(CloudAccount).filter(CloudAccount.organization_id == current_user.organization_id).all()
+    accounts = db.query(CloudAccount).filter(
+        CloudAccount.organization_id == current_user.organization_id,
+        CloudAccount.is_active.is_(True),
+    ).order_by(CloudAccount.created_at.desc().nulls_last(), CloudAccount.id).all()
     return accounts
 
 

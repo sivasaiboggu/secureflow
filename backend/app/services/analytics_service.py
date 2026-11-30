@@ -51,14 +51,14 @@ class AnalyticsService:
         scans = db.query(Scan).filter(
             Scan.organization_id == org_id,
             Scan.status.in_(["COMPLETED", "DEMO_COMPLETED"])
-        ).order_by(Scan.completed_at.asc()).all()
+        ).order_by(Scan.completed_at.asc().nulls_last(), Scan.id).all()
         points = []
         for s in scans:
             total = (s.passed_checks or 0) + (s.failed_checks or 0)
-            if total > 0:
+            if s.completed_at is not None and total > 0:
                 points.append({
-                    "date": s.completed_at.isoformat() if s.completed_at else None,
-                    "score": round(s.passed_checks / total * 100.0, 2),
+                    "date": s.completed_at.isoformat(),
+                    "score": round((s.passed_checks or 0) / total * 100.0, 2),
                 })
         return points
 

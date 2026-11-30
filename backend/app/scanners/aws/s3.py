@@ -185,7 +185,7 @@ class S3Scanner(BaseScanner):
                     f"S3 bucket '{bucket_name}' does not have access logging enabled.",
                     "Enable server access logging to track requests made to the bucket.",
                     ["CIS AWS 2.1.4", "NIST 800-53 AU-2"],
-                    f'resource "aws_s3_bucket_logging" "{bucket_name.replace(".", "_")}" {{\n  bucket = "{bucket_name}"\n  target_bucket = "s3-access-logs-bucket"\n  target_prefix = "logs/{bucket_name}/"\n}}',
+                    f'# TODO: replace REPLACE_WITH_LOG_BUCKET with an existing S3 access log bucket.\nresource "aws_s3_bucket_logging" "{bucket_name.replace(".", "_")}" {{\n  bucket = "{bucket_name}"\n  target_bucket = "REPLACE_WITH_LOG_BUCKET"\n  target_prefix = "logs/{bucket_name}/"\n}}',
                     {"logging_enabled": False}
                 )
         except Exception as e:
@@ -315,7 +315,8 @@ class S3Scanner(BaseScanner):
 }}'''
 
     def _gen_secure_policy_tf(self, bucket: str) -> str:
-        return f'''resource "aws_s3_bucket_policy" "{bucket.replace('.', '_')}" {{
+        return f'''# TODO: replace REPLACE_WITH_ACCOUNT_ID with the AWS account ID to authorize.
+resource "aws_s3_bucket_policy" "{bucket.replace('.', '_')}" {{
   bucket = "{bucket}"
   policy = jsonencode({{
     Version = "2012-10-17"
@@ -323,7 +324,7 @@ class S3Scanner(BaseScanner):
       {{
         Sid       = "RestrictedAccess"
         Effect    = "Allow"
-        Principal = {{ AWS = "arn:aws:iam::YOUR_ACCOUNT:root" }}
+        Principal = {{ AWS = "arn:aws:iam::REPLACE_WITH_ACCOUNT_ID:root" }}
         Action    = ["s3:GetObject"]
         Resource  = "arn:aws:s3:::{bucket}/*"
       }}

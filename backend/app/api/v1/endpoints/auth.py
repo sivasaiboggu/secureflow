@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 import uuid
 import logging
+from secrets import token_urlsafe
 from datetime import datetime
 
 from app.config.database import get_db
@@ -15,6 +16,7 @@ from app.core.security import verify_password, get_password_hash, create_access_
 from app.schemas.user import UserCreate, UserResponse, Token, RefreshRequest
 
 logger = logging.getLogger(__name__)
+DUMMY_PASSWORD_HASH = get_password_hash(token_urlsafe(32))
 
 def _normalize_email(email: str) -> str:
     """Email addresses are stored and matched lowercase without surrounding
@@ -105,7 +107,9 @@ def login_user(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = D
     # Case-insensitive read: a mixed-case row stored before normalization must
     # still be able to sign in instead of being locked out by its own casing.
     user = db.query(User).filter(func.lower(User.email) == email).first()
-    if not user or not verify_password(form_data.password, user.hashed_password):
+    password_hash = user.hashed_password if user else DUMMY_PASSWORD_HASH
+    password_valid = verify_password(form_data.password, password_hash)
+    if not user or not password_valid:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Incorrect email or password credentials."

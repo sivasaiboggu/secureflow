@@ -9,9 +9,8 @@ import time
 
 from app.config.settings import settings
 from app.config import database as database_config
-from app.config.database import engine, Base
 from app.api.v1.router import api_router
-from app.core.middleware import RequestLoggingMiddleware, MetricsMiddleware
+from app.core.middleware import AuthRateLimitMiddleware, RequestLoggingMiddleware, MetricsMiddleware
 from app.core.exceptions import CustomException
 from app.utils.logger import setup_logging
 from sqlalchemy import text
@@ -26,7 +25,7 @@ async def lifespan(app: FastAPI):
     logger.info("Starting SecureFlow application...")
     # Create database tables on start
     try:
-        Base.metadata.create_all(bind=engine)
+        database_config.initialize_schema()
         logger.info("Database tables created successfully.")
     except Exception:
         # Driver errors can include the database user, host or DSN. Keep them
@@ -44,6 +43,12 @@ app = FastAPI(
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
     lifespan=lifespan
+)
+
+API_PREFIX = "/api/v1"
+app.add_middleware(
+    AuthRateLimitMiddleware,
+    auth_paths=frozenset(f"{API_PREFIX}/auth/{route}" for route in ("login", "register", "refresh")),
 )
 
 # CORS middleware
@@ -106,7 +111,7 @@ async def readiness_check():
         db.close()
 
 # Include API router
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(api_router, prefix=API_PREFIX)
 
 # Prometheus metrics endpoint
 metrics_app = make_asgi_app()
@@ -115,7 +120,7 @@ app.mount("/metrics", metrics_app)
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
-        "main:app",
+        "app.main:app",
         host="0.0.0.0",
         port=8000,
         reload=settings.DEBUG

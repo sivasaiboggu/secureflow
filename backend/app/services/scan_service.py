@@ -93,7 +93,7 @@ class ScanService:
 
     def list_scans(self, db: Session, organization_id: str, skip: int = 0, limit: int = 50) -> List[Scan]:
         return db.query(Scan).filter(Scan.organization_id == organization_id)\
-                             .order_by(Scan.created_at.desc())\
+                             .order_by(Scan.created_at.desc().nulls_last(), Scan.id)\
                              .offset(skip).limit(limit).all()
 
     def list_vulnerabilities(self, db: Session, organization_id: str, severity: Optional[str] = None, 
@@ -143,6 +143,7 @@ class ScanService:
             remediation_type="TERRAFORM",
             code=vuln.terraform_fix,
             status="PENDING",
+            created_at=utcnow(),
             executed_by=None,
             executed_at=None
         )

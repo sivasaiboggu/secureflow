@@ -113,6 +113,7 @@ class Remediation(Base):
     remediation_type = Column(String(20), default="TERRAFORM")  # TERRAFORM, MANUAL, ANSIBLE
     code = Column(Text, nullable=False)
     status = Column(String(20), default="PENDING")  # PENDING, APPLIED, FAILED, ROLLBACK
+    created_at = Column(DateTime, nullable=True)
     executed_by = Column(String(100), nullable=True)
     executed_at = Column(DateTime, nullable=True)
     error_message = Column(Text, nullable=True)
