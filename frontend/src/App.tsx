@@ -4,13 +4,14 @@ import { Activity, Bell, Cloud, ListChecks, LayoutDashboard, LogOut, ScanLine, S
 import { AppRoutes } from './routes';
 import { ApiUnavailableBanner } from './components/common/ApiUnavailableBanner';
 import { BrandMark, PageHeader, Sheet } from './components/common/Workspace';
-import { ThemeButton } from './components/common/ThemeButton';
 import { clearAuthKeys } from './services/api';
-import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { ToastProvider } from './components/common/ToastContext';
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow/latin-700.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
 import './index.css';
 
 const groups = [
@@ -64,7 +65,6 @@ function ConsoleHeader() {
         <button type="button" className="button view-picker-button" aria-label="Go to view" aria-haspopup="dialog" onClick={() => setPicker(true)}>
           <Search size={16} aria-hidden="true" /><span>Go to</span>
         </button>
-        <ThemeButton />
         <button type="button" className="button sign-out" aria-label="Sign out" onClick={() => { clearAuthKeys(); navigate('/login', { replace: true }); }}>
           <LogOut size={16} aria-hidden="true" /><span>Sign out</span>
         </button>
@@ -102,7 +102,6 @@ class ViewBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 
 function AppShell() {
   const { pathname } = useLocation();
-  const { mode } = useTheme();
   const showNav = pathname !== '/login' && !!localStorage.getItem('token');
   const main = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
@@ -116,7 +115,7 @@ function AppShell() {
 
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <div className={showNav ? 'workspace' : 'public-shell'} data-theme={mode}>
+    <div className={showNav ? 'workspace' : 'public-shell'} data-theme="dark">
       {showNav && <ConsoleHeader />}
       <div className="workspace-content">
         <ApiUnavailableBanner />
@@ -129,5 +128,5 @@ function AppShell() {
 }
 
 export default function App() {
-  return <ThemeProvider><ToastProvider><BrowserRouter useTransitions={false}><AppShell /></BrowserRouter></ToastProvider></ThemeProvider>;
+  return <ToastProvider><BrowserRouter useTransitions={false}><AppShell /></BrowserRouter></ToastProvider>;
 }

@@ -4,9 +4,9 @@
 
 Incident register. Use the visual language of a cloud security console. Give findings the most space and keep severity legible in text. Use existing scan and finding data.
 
-Use Barlow at 400, 600 and 700. Use tabular numbers for CVSS, counts and times. Keep body copy near 68 characters per line.
+Use IBM Plex Sans at 400, 500 and 600 for prose and labels, and IBM Plex Mono at 400, 500 and 600 for data readouts, identifiers, timestamps, scores and status lines. Use tabular numbers for CVSS, counts and times. Keep body copy near 68 characters per line.
 
-Use one cool graphite ramp and one blue accent. The dark foundation is canvas `#101820`, rail `#141e28`, surface `#1a2733`, rule `#2d3e4d`, text `#edf3f8`, and accent `#8bc7f3`. Light mode uses the same semantic roles. Reserve red, orange, amber and green for status. Read theme values from `frontend/src/theme/tokens.css`.
+Use one green-cast slate ramp and one phosphor green accent. Dark is the only theme. The foundation is canvas `#0b0f0c`, rail `#0e1310`, surface `#121815`, rule `#263029`, text `#e6ede7`, and accent `#4ade80`. Reserve red, orange and amber for severity only; green is the accent and the success tone. Read theme values from `frontend/src/theme/tokens.css`.
 
 Use a 4px grid. Controls use 6px corners, sheets use 12px, and the full-height evidence drawer has square corners. Use borders for structure and shadows for overlays. Use Lucide with 1.5px strokes for regular text and 2px for semibold. Use native controls, 44px hit areas, instant focus outlines and no motion for keyboard focus. Press feedback uses a 150ms transform and respects reduced motion.
 

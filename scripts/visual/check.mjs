@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import { access } from 'node:fs/promises';
 import { serve } from './server.mjs';
+import { chromeLaunchArgs } from './chrome.mjs';
 
 const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
 const { chromium } = require('playwright-core');
@@ -13,7 +14,7 @@ const dist = process.argv[2] || 'frontend/dist';
 const systemChromium = await access('/usr/bin/chromium').then(() => '/usr/bin/chromium', () => undefined);
 const executablePath = process.env.CHROME_BIN || systemChromium || chromium.executablePath();
 const server = await serve(dist);
-const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox', ...chromeLaunchArgs()] });
 const paths = [
   ['/login', 'Sign in'],
   ['/dashboard', 'Cloud posture'],
@@ -69,10 +70,6 @@ try {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   assert.equal(new URLSearchParams((await login).postData()).get('username'), 'siva@example.com');
   await page.getByRole('heading', { name: 'Cloud posture' }).waitFor();
-  await page.getByText('7 of 16 checks passed across finished scans.').waitFor();
-  await page.getByRole('button', { name: 'Switch to light mode' }).click();
-  await page.reload();
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await page.getByText('7 of 16 checks passed across finished scans.').waitFor();
   await page.getByRole('link', { name: /S3 Bucket Public Access Not Fully Blocked/ }).click();
   await page.getByRole('dialog').waitFor();
@@ -173,7 +170,7 @@ try {
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('secureflow.notificationPreferences')).pagerduty), true);
 
   for (const [path, heading] of paths) {
-    for (const mode of ['dark', 'light']) {
+    for (const mode of ['dark']) {
       await page.evaluate(({ mode, signedIn }) => {
         localStorage.setItem('secureflow-theme', mode);
         if (signedIn) localStorage.setItem('token', 'fixture-token');
@@ -196,7 +193,7 @@ try {
         return [shell, brand].filter(Boolean).every(element =>
           srgb(getComputedStyle(element).color).every((channel, index) => Math.abs(channel - expected[index]) <= 1)
         );
-      }, color[mode].text.hex);
+      }, color.text.hex);
       assert.equal(textIsCurrent, true, `${path} text uses the ${mode} token`);
       await audit(`${path} in ${mode} mode`);
     }
@@ -213,12 +210,12 @@ try {
       await assertNoOverflow(`${path} at ${width}px`);
       assert.equal(await page.locator('.table-wrap').evaluateAll(tables =>
         tables.some(table => table.scrollWidth > table.clientWidth)), false, `${path} table at ${width}px`);
-      if (width === 390) await audit(`${path} on mobile in light mode`);
+      if (width === 390) await audit(`${path} on mobile`);
     }
   }
   assert.deepEqual(pageErrors, []);
   console.log('Passed login, dashboard, scan, finding triage, policy evidence, analytics, notification persistence and sign-out flows.');
-  console.log('Passed 40 axe audits and overflow checks on 12 routes at 320, 390, 768 and 1440px.');
+  console.log('Passed 28 axe audits and overflow checks on 12 routes at 320, 390, 768 and 1440px.');
 
   const sessionPage = await context.newPage();
   let refreshes = 0;

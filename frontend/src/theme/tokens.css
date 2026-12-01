@@ -1,17 +1,34 @@
 /* sRGB fallbacks and equivalent OKLCH values. See tokens.json. */
+/* Dark is the only theme. The light theme was removed in wave 3. */
 :root {
-  --neutral-100: #f8fafc;
-  --neutral-200: #edf3f8;
-  --neutral-300: #e4ebf0;
-  --neutral-400: #c7d3dc;
-  --neutral-500: #aebfcd;
-  --neutral-600: #8da1b1;
-  --neutral-700: #718697;
-  --neutral-800: #45596a;
-  --neutral-900: #2d3e4d;
-  --neutral-1000: #243544;
-  --neutral-1100: #1a2733;
-  --neutral-1200: #101820;
+  --neutral-100: #f2f6f2;
+  --neutral-200: #e6ede7;
+  --neutral-300: #d3dcd4;
+  --neutral-400: #b3c0b5;
+  --neutral-500: #9aa79d;
+  --neutral-600: #7c8a7f;
+  --neutral-700: #5a6b5e;
+  --neutral-800: #3a463d;
+  --neutral-900: #263029;
+  --neutral-1000: #1a221d;
+  --neutral-1100: #121815;
+  --neutral-1200: #0b0f0c;
+  --canvas: var(--neutral-1200);
+  --surface: var(--neutral-1100);
+  --rail: #0e1310;
+  --hover: var(--neutral-1000);
+  --text: var(--neutral-200);
+  --subtle: var(--neutral-500);
+  --line: var(--neutral-900);
+  --control: var(--neutral-700);
+  --accent: #4ade80;
+  --on-accent: var(--neutral-1200);
+  --danger: #f26d6d;
+  --high: #e8a15c;
+  --warning: #e3c878;
+  --success: #4ade80;
+  --overlay: #070a08;
+  color-scheme: dark;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -25,8 +42,8 @@
   --space-20: 80px;
   --radius-control: 6px;
   --radius-sheet: 12px;
-  --type-family: "Barlow", sans-serif;
-  --type-data: var(--type-family);
+  --type-family: "IBM Plex Sans", sans-serif;
+  --type-data: "IBM Plex Mono", monospace;
   --type-body: 1rem;
   --type-control: .875rem;
   --type-section: clamp(1.125rem, 1rem + .35vw, 1.375rem);
@@ -34,100 +51,43 @@
   --type-total: 1.875rem;
   --type-unit: .56em;
   --weight-regular: 400;
+  --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-bold: 700;
   --type-caption: .8125rem;
   --type-title: clamp(2.375rem, 1.8rem + 1.8vw, 3.5rem);
   --type-display: clamp(2.5rem, 1.7rem + 2vw, 3.75rem);
   --motion-press: 150ms;
+  --motion-hover: 150ms;
+  --motion-panel: 200ms;
+  --motion-toast: 200ms;
+  --motion-meter: 300ms;
+  --motion-loading: 800ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --shadow: #0b111740;
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow: #070a0840;
   --transparent: transparent;
   --elevation-2: 0 16px 40px var(--shadow);
 }
-:root, [data-theme="dark"] {
-  --canvas: #101820;
-  --surface: #1a2733;
-  --rail: #141e28;
-  --hover: #243544;
-  --text: #edf3f8;
-  --subtle: #aebfcd;
-  --line: #2d3e4d;
-  --control: #718697;
-  --accent: #8bc7f3;
-  --on-accent: #101820;
-  --danger: #f4a8a9;
-  --high: #e9bc9e;
-  --warning: #e5ce90;
-  --success: #a1d4b9;
-  --overlay: #0b1117;
-  color-scheme: dark;
-}
-[data-theme="light"] {
-  --canvas: #edf2f5;
-  --surface: #f8fafc;
-  --rail: #e4ebf0;
-  --hover: #e1eaf0;
-  --text: #141e28;
-  --subtle: #45596a;
-  --line: #c7d3dc;
-  --control: #64798a;
-  --accent: #1d5682;
-  --on-accent: #f8fafc;
-  --danger: #983640;
-  --high: #894623;
-  --warning: #745516;
-  --success: #28624b;
-  --overlay: #101820;
-  color-scheme: light;
-}
 @supports (color: oklch(0.5 0 0)) {
   :root {
-    --neutral-100: oklch(0.984152 0.003413 247.8575);
-    --neutral-200: oklch(0.961054 0.009288 242.8379);
-    --neutral-300: oklch(0.936206 0.010118 238.5158);
-    --neutral-400: oklch(0.860403 0.018079 240.0305);
-    --neutral-500: oklch(0.796037 0.027306 242.8327);
-    --neutral-600: oklch(0.698766 0.032590 242.2019);
-    --neutral-700: oklch(0.609405 0.035526 242.7011);
-    --neutral-800: oklch(0.454192 0.037178 244.3839);
-    --neutral-900: oklch(0.355657 0.034205 245.5938);
-    --neutral-1000: oklch(0.320985 0.034946 245.8001);
-    --neutral-1100: oklch(0.266528 0.028815 246.9401);
-    --neutral-1200: oklch(0.205022 0.020010 248.8302);
-  }
-  :root, [data-theme="dark"] {
-    --canvas: oklch(0.205022 0.020010 248.8302);
-    --surface: oklch(0.266528 0.028815 246.9401);
-    --rail: oklch(0.230323 0.024252 248.9210);
-    --hover: oklch(0.320985 0.034946 245.8001);
-    --text: oklch(0.961054 0.009288 242.8379);
-    --subtle: oklch(0.796037 0.027306 242.8327);
-    --line: oklch(0.355657 0.034205 245.5938);
-    --control: oklch(0.609405 0.035526 242.7011);
-    --accent: oklch(0.804782 0.087901 240.9987);
-    --on-accent: oklch(0.205022 0.020010 248.8302);
-    --danger: oklch(0.804989 0.090077 18.3717);
-    --high: oklch(0.827591 0.065941 55.3042);
-    --warning: oklch(0.856263 0.083711 90.0095);
-    --success: oklch(0.826728 0.065198 161.4516);
-    --overlay: oklch(0.174396 0.015652 248.7412);
-  }
-  [data-theme="light"] {
-    --canvas: oklch(0.958219 0.006703 233.6416);
-    --surface: oklch(0.984152 0.003413 247.8575);
-    --rail: oklch(0.936206 0.010118 238.5158);
-    --hover: oklch(0.931990 0.012632 236.6312);
-    --text: oklch(0.230323 0.024252 248.9210);
-    --subtle: oklch(0.454192 0.037178 244.3839);
-    --line: oklch(0.860403 0.018079 240.0305);
-    --control: oklch(0.565441 0.036139 242.7869);
-    --accent: oklch(0.438550 0.093176 245.7728);
-    --on-accent: oklch(0.984152 0.003413 247.8575);
-    --danger: oklch(0.475432 0.131073 17.6444);
-    --high: oklch(0.470970 0.103156 46.3266);
-    --warning: oklch(0.470673 0.087039 80.7028);
-    --success: oklch(0.450477 0.072158 164.6129);
-    --overlay: oklch(0.205022 0.020010 248.8302);
+    --neutral-100: oklch(0.969004 0.006760 145.5231);
+    --neutral-200: oklch(0.939121 0.010913 149.8551);
+    --neutral-300: oklch(0.885344 0.014517 148.7610);
+    --neutral-400: oklch(0.794541 0.020948 150.0257);
+    --neutral-500: oklch(0.715113 0.020478 152.6711);
+    --neutral-600: oklch(0.618697 0.023069 151.9346);
+    --neutral-700: oklch(0.509583 0.028883 152.3460);
+    --neutral-800: oklch(0.380420 0.021723 152.8647);
+    --neutral-900: oklch(0.297276 0.018605 154.6154);
+    --neutral-1000: oklch(0.242177 0.014921 157.6591);
+    --neutral-1100: oklch(0.201603 0.010857 163.6440);
+    --neutral-1200: oklch(0.162731 0.008958 152.9029);
+    --rail: oklch(0.180151 0.009906 158.9066);
+    --accent: oklch(0.800349 0.182060 151.7110);
+    --danger: oklch(0.695872 0.164469 22.2901);
+    --high: oklch(0.764433 0.120234 63.5130);
+    --warning: oklch(0.838483 0.104356 91.3629);
+    --success: oklch(0.800349 0.182060 151.7110);
+    --overlay: oklch(0.140039 0.007206 157.1510);
   }
 }

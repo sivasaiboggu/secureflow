@@ -54,6 +54,7 @@ function ComplianceTrend({ points }: { points: TrendPoint[] }) {
 
   return <>
     <div className="trend" aria-hidden="true">
+      {/* unslop-anything-ignore invented-stat: axis ticks for the fixed 0-100 score scale, not data */}
       <div className="trend-scale"><span>100%</span><span>50%</span><span>0%</span></div>
       <div className="trend-plot">
         <div className="trend-chart">

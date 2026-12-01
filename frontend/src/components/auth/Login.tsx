@@ -4,7 +4,6 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod/mini';
 import { api, apiUnavailableReason, safeReturnTo, storeSession } from '../../services/api';
 import { apiMessage, BrandMark, Notice } from '../common/Workspace';
-import { ThemeButton } from '../common/ThemeButton';
 
 const credentials = z.object({
   email: z.pipe(z.string().check(z.trim()), z.email('Enter a valid email address.')),
@@ -51,7 +50,6 @@ export function Login() {
   return <div className="login-page">
     <header className="login-bar">
       <span className="brand"><BrandMark />SecureFlow</span>
-      <ThemeButton />
     </header>
     <div className="login-grid">
       <section className="login-form-section">
@@ -81,6 +79,7 @@ export function Login() {
         <ShieldCheck size={48} strokeWidth={1.5} aria-hidden="true" />
         <h2>AWS security console</h2>
         <p className="muted">Check AWS resources, review findings and save Terraform plans for review.</p>
+        <p className="login-watch">7 AWS scanners. CIS, NIST, PCI DSS, HIPAA and GDPR checks.</p>
 
       </section>
     </div>
