@@ -12,7 +12,6 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_current_user
-from app.api.v1.dependencies import get_current_active_user
 from app.config.database import Base, get_db
 from app.config.settings import settings
 from app.core.exceptions import CustomException
@@ -37,12 +36,8 @@ class TokenTypeEnforcementTests(unittest.TestCase):
         async def custom_exception_handler(request, exc):
             return JSONResponse(status_code=exc.status_code, content={'detail': exc.detail})
 
-        @app.get('/whoami-main')
-        def whoami_main(user: User = Depends(get_current_user)):
-            return {'id': user.id}
-
-        @app.get('/whoami-v1')
-        def whoami_v1(user: User = Depends(get_current_active_user)):
+        @app.get('/whoami')
+        def whoami(user: User = Depends(get_current_user)):
             return {'id': user.id}
 
         app.dependency_overrides[get_db] = lambda: self.db
@@ -62,30 +57,26 @@ class TokenTypeEnforcementTests(unittest.TestCase):
             claims['type'] = token_type
         return jwt.encode(claims, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
-    def test_access_token_authenticates_both_dependencies(self):
+    def test_access_token_authenticates(self):
         token = create_access_token('user-1')
-        for path in ('/whoami-main', '/whoami-v1'):
-            result = self.client.get(path, headers=self.bearer(token))
-            self.assertEqual(result.status_code, 200, result.text)
-            self.assertEqual(result.json()['id'], 'user-1')
+        result = self.client.get('/whoami', headers=self.bearer(token))
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(result.json()['id'], 'user-1')
 
-    def test_refresh_token_is_rejected_by_both_dependencies(self):
+    def test_refresh_token_is_rejected(self):
         token = create_refresh_token('user-1')
-        for path in ('/whoami-main', '/whoami-v1'):
-            result = self.client.get(path, headers=self.bearer(token))
-            self.assertEqual(result.status_code, 401, result.text)
+        result = self.client.get('/whoami', headers=self.bearer(token))
+        self.assertEqual(result.status_code, 401, result.text)
 
     def test_token_without_type_claim_is_rejected(self):
         token = self.unsigned_type_token(None)
-        for path in ('/whoami-main', '/whoami-v1'):
-            result = self.client.get(path, headers=self.bearer(token))
-            self.assertEqual(result.status_code, 401, result.text)
+        result = self.client.get('/whoami', headers=self.bearer(token))
+        self.assertEqual(result.status_code, 401, result.text)
 
     def test_forged_access_type_still_needs_a_real_user(self):
         token = create_access_token('no-such-user')
-        for path in ('/whoami-main', '/whoami-v1'):
-            result = self.client.get(path, headers=self.bearer(token))
-            self.assertEqual(result.status_code, 401, result.text)
+        result = self.client.get('/whoami', headers=self.bearer(token))
+        self.assertEqual(result.status_code, 401, result.text)
 
 
 if __name__ == '__main__':

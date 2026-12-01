@@ -36,6 +36,8 @@ class RiskForecaster:
         self.seq_length = 7
         
     def fit(self, series: np.ndarray, epochs: int = 10):
+        if len(series) <= self.seq_length:
+            raise ValueError(f"Risk forecasting requires at least {self.seq_length + 1} history points.")
         os.makedirs(self.model_dir, exist_ok=True)
         self.model = RiskLSTM()
         self.model.train()
@@ -98,6 +100,7 @@ class RiskForecaster:
             t_input = torch.tensor([current_seq], dtype=torch.float32).unsqueeze(-1)
             with torch.no_grad():
                 pred_val = float(self.model(t_input).item())
+            pred_val = max(0.0, min(pred_val, 100.0))
             predictions.append(round(pred_val, 2))
             current_seq.append(pred_val)
             current_seq.pop(0)

@@ -1,11 +1,14 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List, Dict, Any, Optional
+from app.compliance.checker import compliance_engine, normalize_framework
 from app.config.database import get_db
 from app.api.deps import get_current_user
 from app.database.models import User, ComplianceCheck, Scan
 
 router = APIRouter()
+VALID_CHECK_STATUSES = {"PASS", "FAIL"}
 
 @router.get("/checks", response_model=List[Dict[str, Any]])
 def get_compliance_checks(
@@ -25,10 +28,18 @@ def get_compliance_checks(
         query = query.filter(Scan.status.in_(["COMPLETED", "DEMO_COMPLETED"]))
     if scan_id:
         query = query.filter(ComplianceCheck.scan_id == scan_id)
-    if framework:
-        query = query.filter(ComplianceCheck.framework == framework.upper())
-    if status:
-        query = query.filter(ComplianceCheck.status == status.upper())
+    if framework is not None:
+        framework = normalize_framework(framework)
+        if framework not in compliance_engine.frameworks:
+            choices = ", ".join(sorted(compliance_engine.frameworks))
+            raise HTTPException(status_code=400, detail=f"Invalid framework. Must be one of: {choices}.")
+        stored_framework = func.replace(func.upper(ComplianceCheck.framework), "-", "_")
+        query = query.filter(stored_framework == framework)
+    if status is not None:
+        status = status.upper()
+        if status not in VALID_CHECK_STATUSES:
+            raise HTTPException(status_code=400, detail="Invalid status. Must be one of: FAIL, PASS.")
+        query = query.filter(ComplianceCheck.status == status)
 
     # Checks grow with every scan; an unbounded .all() hands a long-lived
     # tenant one ever-larger payload. Same skip/limit contract as the scan
@@ -58,7 +69,6 @@ def get_compliance_checks(
 @router.get("/summary", response_model=Dict[str, float])
 def get_compliance_summary(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Yields aggregate posture percentages for frameworks with evaluated checks; empty when nothing has been scanned"""
-    from app.compliance.checker import compliance_engine
     
     # A demo scan is a finished scan: its checks were evaluated, so it
     # counts here exactly like a real one. Filtering to COMPLETED only
@@ -67,7 +77,7 @@ def get_compliance_summary(db: Session = Depends(get_db), current_user: User = D
     latest_scan = db.query(Scan).filter(
         Scan.organization_id == current_user.organization_id,
         Scan.status.in_(["COMPLETED", "DEMO_COMPLETED"])
-    ).order_by(Scan.completed_at.desc()).first()
+    ).order_by(Scan.completed_at.desc().nulls_last(), Scan.id).first()
     
     if not latest_scan:
         # Nothing has been evaluated, so no framework earns a score.

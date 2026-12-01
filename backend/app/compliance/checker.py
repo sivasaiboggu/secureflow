@@ -1,5 +1,9 @@
 from typing import List, Dict, Any
 
+def normalize_framework(framework: str) -> str:
+    return framework.upper().replace("-", "_")
+
+
 class ComplianceEngine:
     """Calculates overall framework scores and evaluates audit rules alignment"""
 
@@ -11,7 +15,8 @@ class ComplianceEngine:
         counts = {fw: {"pass": 0, "fail": 0} for fw in self.frameworks}
         
         for check in checks:
-            fw = check["framework"].upper()
+            parts = check["framework"].split(maxsplit=1)
+            fw = normalize_framework(parts[0]) if parts else ""
             if fw in counts:
                 if check["status"] == "PASS":
                     counts[fw]["pass"] += 1

@@ -5,6 +5,7 @@ from app.utils.timestamps import utcnow_iso
 import logging
 import uuid
 from botocore.exceptions import ClientError
+from app.remediation.terraform_generator import tf_generator
 from app.scanners.base import BaseScanner, ScanUnavailable
 from app.scanners.pagination import aws_items
 
@@ -84,7 +85,7 @@ class VPCScanner(BaseScanner):
                     f"VPC '{vpc_id}' does not have active flow logging enabled. This limits network auditing and threat monitoring capabilities.",
                     "Enable VPC Flow Logs with traffic options set to ALL, sending metrics to CloudWatch Logs or S3.",
                     ["CIS AWS 4.3", "NIST SP 800-53 AU-2"],
-                    f'resource "aws_flow_log" "{vpc_id.replace("-", "_")}" {{\n  iam_role_arn    = "arn:aws:iam::account:role/vpc-flow-logs-role"\n  log_destination = "arn:aws:logs:us-east-1:account:log-group/vpc-flow-log-group"\n  traffic_type    = "ALL"\n  vpc_id          = "{vpc_id}"\n}}',
+                    tf_generator.generate_vpc_flow_logs_fix(vpc_id),
                     {"flow_logs_count": 0}
                 ))
         except Exception as e:
@@ -142,7 +143,7 @@ class VPCScanner(BaseScanner):
             "VPC 'vpc-0a88091176bfa2e82' lacks active Flow Logs. Without flow log traces, incident forensic analysis cannot record ingress/egress patterns.",
             "Configure VPC flow logging with traffic options set to 'ALL'.",
             ["CIS AWS 4.3", "NIST SP 800-53 AU-2"],
-            'resource "aws_flow_log" "main_vpc_log" {\n  log_destination = "arn:aws:s3:::vpc-flow-logs-bucket"\n  traffic_type    = "ALL"\n  vpc_id          = "vpc-0a88091176bfa2e82"\n}',
+            '# TODO: replace REPLACE_WITH_LOG_BUCKET with an existing VPC flow log bucket.\nresource "aws_flow_log" "main_vpc_log" {\n  log_destination_type = "s3"\n  log_destination = "arn:aws:s3:::REPLACE_WITH_LOG_BUCKET"\n  traffic_type    = "ALL"\n  vpc_id          = "vpc-0a88091176bfa2e82"\n}',
             {"flow_logs_configured": False}
         ))
         

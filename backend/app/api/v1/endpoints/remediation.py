@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List, Dict, Any
 from app.config.database import get_db
@@ -35,5 +36,9 @@ def get_remediation_runs(
     # list endpoints instead of returning every row ever saved.
     runs = db.query(Remediation).join(Vulnerability).join(Scan).filter(
         Scan.organization_id == current_user.organization_id
+    ).order_by(
+        func.coalesce(Remediation.created_at, Remediation.executed_at, Vulnerability.discovered_at)
+        .desc().nulls_last(),
+        Remediation.id,
     ).offset(skip).limit(limit).all()
     return runs

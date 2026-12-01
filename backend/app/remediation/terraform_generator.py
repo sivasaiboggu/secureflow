@@ -93,6 +93,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "{safe_name}_encry
         return f'''# Remediation for VPC Flow logging setup
 # TODO: replace REPLACE_WITH_ACCOUNT_ID / REPLACE_WITH_REGION with the
 # target account and region before applying. This plan is review-only.
+# TODO: confirm or replace the vpc-flow-logs-service-role IAM role.
+# TODO: confirm or replace the vpc-flow-logs CloudWatch log group.
 resource "aws_flow_log" "{safe_name}_flow_logs" {{
   iam_role_arn    = "arn:aws:iam::{account}:role/vpc-flow-logs-service-role"
   log_destination = "arn:aws:logs:{aws_region}:{account}:log-group/vpc-flow-logs"
