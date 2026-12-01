@@ -1,34 +1,35 @@
 /* sRGB fallbacks and equivalent OKLCH values. See tokens.json. */
-/* Dark is the only theme. The light theme was removed in wave 3. */
+/* Light is the only theme. The audit office in daylight: pale stone paper,
+   white panels, dark ink, one deep teal accent. */
 :root {
-  --neutral-100: #f2f6f2;
-  --neutral-200: #e6ede7;
-  --neutral-300: #d3dcd4;
-  --neutral-400: #b3c0b5;
-  --neutral-500: #9aa79d;
-  --neutral-600: #7c8a7f;
-  --neutral-700: #5a6b5e;
-  --neutral-800: #3a463d;
-  --neutral-900: #263029;
-  --neutral-1000: #1a221d;
-  --neutral-1100: #121815;
-  --neutral-1200: #0b0f0c;
-  --canvas: var(--neutral-1200);
-  --surface: var(--neutral-1100);
-  --rail: #0e1310;
-  --hover: var(--neutral-1000);
-  --text: var(--neutral-200);
-  --subtle: var(--neutral-500);
-  --line: var(--neutral-900);
+  --neutral-100: #ffffff;
+  --neutral-200: #f5f3ee;
+  --neutral-300: #efede6;
+  --neutral-400: #eae7dd;
+  --neutral-500: #e2ded4;
+  --neutral-600: #c9c4b4;
+  --neutral-700: #8a938c;
+  --neutral-800: #5a635e;
+  --neutral-900: #3a403c;
+  --neutral-1000: #232825;
+  --neutral-1100: #1d2120;
+  --neutral-1200: #16181b;
+  --canvas: var(--neutral-200);
+  --surface: var(--neutral-100);
+  --rail: var(--neutral-400);
+  --hover: var(--neutral-300);
+  --text: var(--neutral-1200);
+  --subtle: var(--neutral-800);
+  --line: var(--neutral-500);
   --control: var(--neutral-700);
-  --accent: #4ade80;
-  --on-accent: var(--neutral-1200);
-  --danger: #f26d6d;
-  --high: #e8a15c;
-  --warning: #e3c878;
-  --success: #4ade80;
-  --overlay: #070a08;
-  color-scheme: dark;
+  --accent: #0e6b5c;
+  --on-accent: var(--neutral-100);
+  --danger: #b42318;
+  --high: #b54708;
+  --warning: #7a5c00;
+  --success: #0e6b5c;
+  --overlay: #16181b;
+  color-scheme: light;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -60,34 +61,37 @@
   --motion-hover: 150ms;
   --motion-panel: 200ms;
   --motion-toast: 200ms;
+  --motion-leave: 150ms;
   --motion-meter: 300ms;
   --motion-loading: 800ms;
+  --motion-status: 200ms;
+  --motion-row: 200ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --shadow: #070a0840;
+  --shadow: #16181b29;
   --transparent: transparent;
   --elevation-2: 0 16px 40px var(--shadow);
 }
 @supports (color: oklch(0.5 0 0)) {
   :root {
-    --neutral-100: oklch(0.969004 0.006760 145.5231);
-    --neutral-200: oklch(0.939121 0.010913 149.8551);
-    --neutral-300: oklch(0.885344 0.014517 148.7610);
-    --neutral-400: oklch(0.794541 0.020948 150.0257);
-    --neutral-500: oklch(0.715113 0.020478 152.6711);
-    --neutral-600: oklch(0.618697 0.023069 151.9346);
-    --neutral-700: oklch(0.509583 0.028883 152.3460);
-    --neutral-800: oklch(0.380420 0.021723 152.8647);
-    --neutral-900: oklch(0.297276 0.018605 154.6154);
-    --neutral-1000: oklch(0.242177 0.014921 157.6591);
-    --neutral-1100: oklch(0.201603 0.010857 163.6440);
-    --neutral-1200: oklch(0.162731 0.008958 152.9029);
-    --rail: oklch(0.180151 0.009906 158.9066);
-    --accent: oklch(0.800349 0.182060 151.7110);
-    --danger: oklch(0.695872 0.164469 22.2901);
-    --high: oklch(0.764433 0.120234 63.5130);
-    --warning: oklch(0.838483 0.104356 91.3629);
-    --success: oklch(0.800349 0.182060 151.7110);
-    --overlay: oklch(0.140039 0.007206 157.1510);
+    --neutral-100: oklch(1.000 0.000 89.876);
+    --neutral-200: oklch(0.964 0.007 88.643);
+    --neutral-300: oklch(0.946 0.010 93.571);
+    --neutral-400: oklch(0.928 0.014 92.989);
+    --neutral-500: oklch(0.901 0.014 88.690);
+    --neutral-600: oklch(0.820 0.023 92.544);
+    --neutral-700: oklch(0.654 0.015 152.464);
+    --neutral-800: oklch(0.490 0.014 161.648);
+    --neutral-900: oklch(0.364 0.010 156.668);
+    --neutral-1000: oklch(0.271 0.009 159.449);
+    --neutral-1100: oklch(0.243 0.006 179.124);
+    --neutral-1200: oklch(0.208 0.007 258.367);
+    --rail: oklch(0.928 0.014 92.989);
+    --accent: oklch(0.474 0.083 178.102);
+    --danger: oklch(0.500 0.182 29.513);
+    --high: oklch(0.539 0.156 42.994);
+    --warning: oklch(0.492 0.101 86.389);
+    --success: oklch(0.474 0.083 178.102);
+    --overlay: oklch(0.208 0.007 258.367);
   }
 }

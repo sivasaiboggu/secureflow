@@ -32,6 +32,22 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   return <div className="empty-state"><p><strong>{title}</strong></p>{children}</div>;
 }
 
+/* Skeleton table: static bars in the shape of the rows that are coming.
+   No movement; it is replaced by the real table when data lands. */
+export function SkeletonTable({ columns, rows = 5, label }: { columns: number; rows?: number; label: string }) {
+  const widths = ['long', 'mid', 'short', 'mid', 'short', 'long'] as const;
+  return <div role="status" aria-label={label}>
+    <table className="skeleton-table" aria-hidden="true"><tbody>
+      {Array.from({ length: rows }, (_, row) => <tr key={row}>
+        {Array.from({ length: columns }, (_, col) => <td key={col}>
+          <span className={`skeleton-bar ${widths[(row + col) % widths.length]}`} />
+        </td>)}
+      </tr>)}
+    </tbody></table>
+    <span className="sr-only">{label}</span>
+  </div>;
+}
+
 export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'error' | 'success' | 'warning' }) {
   return <div className="notice" data-tone={tone} role={tone === 'error' ? 'alert' : 'status'}><AlertCircle size={17} aria-hidden="true" /><div>{children}</div></div>;
 }
@@ -60,8 +76,8 @@ export function Meter({ value, label, tone }: { value: number; label: string; to
   </span>;
 }
 
-export function Sheet({ title, closeLabel, onClose, drawer = false, children }: {
-  title: string; closeLabel: string; onClose: () => void; drawer?: boolean; children: ReactNode;
+export function Sheet({ title, closeLabel, onClose, drawer = false, instant = false, children }: {
+  title: string; closeLabel: string; onClose: () => void; drawer?: boolean; instant?: boolean; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -81,7 +97,7 @@ export function Sheet({ title, closeLabel, onClose, drawer = false, children }: 
   }, []);
 
   return (
-    <dialog ref={dialog} className={drawer ? 'sheet sheet-drawer' : 'sheet'} aria-labelledby={id}
+    <dialog ref={dialog} className={`${drawer ? 'sheet sheet-drawer' : 'sheet'}${instant ? ' sheet-instant' : ''}`} aria-labelledby={id}
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="sheet-inner">

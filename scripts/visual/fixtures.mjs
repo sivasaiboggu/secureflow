@@ -76,7 +76,7 @@ export function createFixture() {
     if (p === '/scans/cloud-accounts') return ACCOUNTS;
     if (p === '/users') return USERS;
     if (p === '/vulnerabilities/analyze-log') return { is_threat: true, confidence: null, classification: 'FLAGGED', method: 'heuristic_rules', calibrated: false };
-    if (p === '/vulnerabilities/analyze-metrics') return { is_anomaly: null, anomaly_score: null, method: 'unavailable', calibrated: false, error: 'No local anomaly model is available. No assessment was performed.' };
+    if (p === '/vulnerabilities/analyze-metrics') return { is_anomaly: null, anomaly_score: null, method: 'unavailable', calibrated: false, error: 'This check is not set up on this deployment yet.' };
     return null;
   }
 }

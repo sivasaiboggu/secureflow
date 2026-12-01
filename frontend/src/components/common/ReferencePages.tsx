@@ -8,12 +8,12 @@ export function ReferencePage({ kind, returnTo }: { kind: 'privacy' | 'usage'; r
       description={privacy ? 'See what the workspace stores and where.' : 'See what scans and results cover.'} />
     <div className="ledger reference-copy">
       {privacy ? <>
-        <p>A SecureFlow deployment stores user accounts, cloud account records, scan results and saved remediation plans. The browser keeps sign-in tokens until sign-out or session reset. Theme and notification choices stay in the browser.</p>
+        <p>A SecureFlow deployment stores user accounts, cloud account records, scan results and saved remediation plans. The browser keeps sign-in tokens until sign-out or session reset. Notification choices stay in the browser.</p>
         <p>Live AWS credentials are encrypted by the server before storage. CloudTrail events and metrics entered in Analytics are sent to that deployment for review.</p>
         <p>Contact your workspace administrator for the privacy policy, retention periods and data requests for this deployment.</p>
       </> : <>
         <p>Use live scans only for cloud accounts your organization has authorized you to assess.</p>
-        <p>Demo scans use sample data. Completed live scans cover implemented checks. Review findings and Terraform code before taking action, and follow your organization’s change process.</p>
+        <p>Demo scans use sample data. Finished live scans cover the checks this deployment can run. Review findings and Terraform code before taking action, and follow your organization’s change process.</p>
         <p>Your organization’s terms and policies apply to use of its deployment.</p>
       </>}
       <Link className="text-link" to={returnTo}>Back to SecureFlow</Link>

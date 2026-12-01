@@ -47,7 +47,7 @@ const shortTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: 
 const checksIn = (scan: ScanResult) => (scan.passed_checks || 0) + (scan.failed_checks || 0);
 
 function ComplianceTrend({ points }: { points: TrendPoint[] }) {
-  if (points.length < 2) return <EmptyState title="Two finished scans are needed"><p>Each scan must have evaluated checks.</p></EmptyState>;
+  if (points.length < 2) return <EmptyState title="Two finished scans are needed"><p>Each scan has to finish its checks first.</p></EmptyState>;
   const x = (index: number) => 1 + index * 98 / (points.length - 1);
   const y = (score: number) => 100 - score;
   const dateLabel = (point: TrendPoint) => point.date ? shortDate.format(new Date(point.date)) : 'Date unavailable';
@@ -69,7 +69,7 @@ function ComplianceTrend({ points }: { points: TrendPoint[] }) {
       <div className="trend-dates"><span>{dateLabel(points[0])}</span><span>{dateLabel(points[points.length - 1])}</span></div>
     </div>
     <details className="chart-values">
-      <summary>Scan values</summary>
+      <summary>Values by scan</summary>
       <ul>{points.map((point, index) => <li key={index} className="line-row">
         <span>{point.date ? fullDate.format(new Date(point.date)) : 'Date unavailable'}{point.sample && ' (sample scan)'}</span>
         <strong className="number">{point.score}%</strong>
@@ -131,14 +131,14 @@ export function Dashboard() {
     };
   }, [refresh]);
 
-  const header = <PageHeader title="Cloud posture" description="Review checks and findings from your cloud scans."
+  const header = <PageHeader title="Cloud posture" description="What your latest checks found, and what to fix first."
     action={<>
       {snapshot && <span className="refresh-status"><Status>{error ? 'Refresh failed' : 'Auto-refresh'}</Status><time className="meta" dateTime={snapshot.updated.toISOString()}>Updated {shortTime.format(snapshot.updated)}</time></span>}
       <Link className="button primary" to="/vulnerabilities">View findings</Link>
       <button className="button" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16} aria-hidden="true" />{loading ? 'Refreshing…' : error ? 'Retry' : 'Refresh'}</button>
     </>} />;
 
-  if (!snapshot) return <div className="page">{header}{loading ? <LoadingSpinner label="Loading cloud posture…" /> : <Notice tone="error">{error}</Notice>}</div>;
+  if (!snapshot) return <div className="page">{header}{loading ? <LoadingSpinner label="Loading the overview…" /> : <Notice tone="error">{error}</Notice>}</div>;
 
   const { scans, findings, summary, frameworks } = snapshot;
   const evaluated = scans.filter(scan => ['COMPLETED', 'DEMO_COMPLETED'].includes(scan.status) && checksIn(scan) > 0)
@@ -175,13 +175,13 @@ export function Dashboard() {
               <span><span className="row-title">{finding.title}</span><small>{finding.resource_type} / {finding.resource_id}</small></span>
               <span className="priority-score"><Severity value={finding.severity} />{finding.cvss_score != null && <strong className="number">{scoreFormat.format(finding.cvss_score)}</strong>}</span>
             </Link>
-          </li>)}</ul> : <EmptyState title="No critical or high findings found"><p>Findings from finished scans appear here.</p></EmptyState>}
+          </li>)}</ul> : <EmptyState title="Nothing critical or high is open"><p>When a scan finds something serious, it shows up here.</p></EmptyState>}
         </section>
         <section className="ledger posture-block" aria-labelledby="pass-rate-heading">
-          <SectionHeading title="Compliance over time" id="pass-rate-heading" action={<TextLink to="/policies">Review checks</TextLink>} />
+          <SectionHeading title="Checks over time" id="pass-rate-heading" action={<TextLink to="/policies">Review checks</TextLink>} />
           <div className="posture-inner">
             <div className="posture-reading">
-              <div><p className="posture-label">Check pass rate</p>
+              <div><p className="posture-label">Checks passed</p>
                 <p className={rate === null ? 'posture-unavailable' : 'posture-number number'}>{rate === null ? 'Unavailable' : <>{rate}<span>%</span></>}</p></div>
               <div><p className="muted">{checks ? `${passed} of ${checks} checks passed across finished scans.` : 'No checks have been evaluated yet.'}</p>
               {points.some(point => point.sample) && <p className="meta">Includes sample checks.</p>}
@@ -200,7 +200,7 @@ export function Dashboard() {
           {summary && summary.total_open_vulnerabilities > 0 && <p className="meta section-body">Average CVSS {scoreFormat.format(summary.average_cvss_score)}</p>}
         </section>
         <section className="ledger">
-          <SectionHeading title="Framework scores" />
+          <SectionHeading title="Scores by framework" />
           {frameworkEntries.length ? <dl>{frameworkEntries.map(([name, score]) => <div key={name} className="line-row framework-row">
             <dt>{name.replace(/_/g, ' ')}</dt><dd className="meter-row"><Meter value={score} label={`${name} pass rate`} /><strong className="number">{score.toFixed(1).replace(/\.0$/, '')}%</strong></dd>
           </div>)}</dl> : <EmptyState title={frameworks ? 'No framework scores yet' : 'Framework scores unavailable'}><p>{frameworks ? 'Scores appear after a scan evaluates controls.' : 'Refresh to try loading the scores again.'}</p></EmptyState>}

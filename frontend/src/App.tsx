@@ -29,12 +29,12 @@ const groups = [
   ] },
 ];
 
-function ViewPicker({ close }: { close: () => void }) {
+function ViewPicker({ close, instant }: { close: () => void; instant: boolean }) {
   const [query, setQuery] = useState('');
   const matches = groups.flatMap(group => group.links).filter(link =>
     link.label.toLowerCase().includes(query.trim().toLowerCase())
   );
-  return <Sheet title="Go to view" closeLabel="Close view picker" onClose={close}>
+  return <Sheet title="Go to view" closeLabel="Close view picker" onClose={close} instant={instant}>
     <div className="field">
       <label htmlFor="view-picker">Find a view</label>
       <input id="view-picker" type="search" value={query} onChange={event => setQuery(event.target.value)} autoFocus />
@@ -48,10 +48,12 @@ function ViewPicker({ close }: { close: () => void }) {
 function ConsoleHeader() {
   const navigate = useNavigate();
   const [picker, setPicker] = useState(false);
+  const [pickerFromKeyboard, setPickerFromKeyboard] = useState(false);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setPickerFromKeyboard(true);
         setPicker(true);
       }
     }
@@ -62,7 +64,7 @@ function ConsoleHeader() {
     <div className="console-top">
       <Link className="brand" to="/dashboard"><BrandMark /><span>SecureFlow</span></Link>
       <div className="bar-actions">
-        <button type="button" className="button view-picker-button" aria-label="Go to view" aria-haspopup="dialog" onClick={() => setPicker(true)}>
+        <button type="button" className="button view-picker-button" aria-label="Go to view" aria-haspopup="dialog" onClick={() => { setPickerFromKeyboard(false); setPicker(true); }}>
           <Search size={16} aria-hidden="true" /><span>Go to</span>
         </button>
         <button type="button" className="button sign-out" aria-label="Sign out" onClick={() => { clearAuthKeys(); navigate('/login', { replace: true }); }}>
@@ -78,7 +80,7 @@ function ConsoleHeader() {
         )}
       </div>)}
     </nav>
-    {picker && <ViewPicker close={() => setPicker(false)} />}
+    {picker && <ViewPicker instant={pickerFromKeyboard} close={() => setPicker(false)} />}
   </header>;
 }
 
@@ -115,7 +117,7 @@ function AppShell() {
 
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <div className={showNav ? 'workspace' : 'public-shell'} data-theme="dark">
+    <div className={showNav ? 'workspace' : 'public-shell'} data-theme="light">
       {showNav && <ConsoleHeader />}
       <div className="workspace-content">
         <ApiUnavailableBanner />

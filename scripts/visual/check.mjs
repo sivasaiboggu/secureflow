@@ -82,7 +82,7 @@ try {
   await newScan.focus();
   await page.keyboard.press('Enter');
   await page.getByRole('dialog', { name: 'Start a scan' }).waitFor();
-  await audit('scan dialog in dark mode');
+  await audit('scan dialog in light mode');
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
   assert.equal(await newScan.evaluate(button => button === document.activeElement), true);
@@ -102,7 +102,7 @@ try {
   await page.getByRole('button', { name: 'Clear filters' }).click();
   const finding = page.getByRole('button', { name: /S3 Bucket Public Access Not Fully Blocked/ });
   await finding.click();
-  await audit('finding drawer in dark mode');
+  await audit('finding drawer in light mode');
   const plan = page.waitForRequest(request => request.url().endsWith('/vulnerabilities/remediate'));
   await page.getByRole('button', { name: 'Save plan for review' }).click();
   assert.deepEqual((await plan).postDataJSON(), { vulnerability_id: 'v-1' });
@@ -111,11 +111,11 @@ try {
   assert.equal(await finding.evaluate(button => button === document.activeElement), true);
 
   await page.getByRole('button', { name: /S3 Bucket Public Access Not Fully Blocked/ }).click();
-  await page.getByLabel('Triage status').selectOption('IN_PROGRESS');
+  await page.getByLabel('Finding status').selectOption('IN_PROGRESS');
   const triage = page.waitForRequest(request => request.method() === 'PATCH' && request.url().endsWith('/v-1/triage'));
   await page.getByRole('button', { name: 'Save status' }).click();
   assert.deepEqual((await triage).postDataJSON(), { status: 'IN_PROGRESS', expected_status: 'OPEN' });
-  await page.getByText('Triage status saved.', { exact: true }).waitFor();
+  await page.getByText('Status saved.', { exact: true }).waitFor();
   await page.keyboard.press('Escape');
   await page.getByLabel('Status', { exact: true }).selectOption('IN_PROGRESS');
   await page.getByRole('button', { name: /S3 Bucket Public Access Not Fully Blocked/ }).waitFor();
@@ -124,14 +124,14 @@ try {
   const stale = '**/api/v1/vulnerabilities/v-1/triage';
   await page.route(stale, route => route.fulfill({ status: 409, json: { detail: 'This finding changed.' } }));
   await page.getByRole('button', { name: /S3 Bucket Public Access Not Fully Blocked/ }).click();
-  await page.getByLabel('Triage status').selectOption('IGNORED');
+  await page.getByLabel('Finding status').selectOption('IGNORED');
   await page.getByRole('button', { name: 'Save status' }).click();
   await page.getByRole('alert').getByText('This finding changed.').waitFor();
-  assert.equal(await page.getByLabel('Triage status').inputValue(), 'IN_PROGRESS');
+  assert.equal(await page.getByLabel('Finding status').inputValue(), 'IN_PROGRESS');
   await page.unroute(stale);
   await page.getByRole('link', { name: 'Policy checks for this scan' }).click();
   await page.getByText('Block public access to S3 buckets', { exact: true }).click();
-  await audit('expanded policy evidence in dark mode');
+  await audit('expanded policy evidence in light mode');
   await page.getByLabel('Outcome').selectOption('FAIL');
   await page.getByText('Block public access to S3 buckets', { exact: true }).click();
   assert.equal(await page.getByText('Require MFA for IAM users with a password', { exact: true }).count(), 0);
@@ -142,7 +142,7 @@ try {
   await page.keyboard.press('Control+k');
   await page.getByRole('dialog', { name: 'Go to view' }).waitFor();
   await page.getByLabel('Find a view').fill('policy');
-  await audit('view picker in dark mode');
+  await audit('view picker in light mode');
   await page.getByRole('dialog').getByRole('link', { name: 'Policy checks' }).click();
   await page.getByRole('heading', { name: 'Policy checks', exact: true }).waitFor();
 
@@ -156,7 +156,7 @@ try {
   await page.getByText('Enter exactly 8 numbers, separated by commas.').waitFor();
   await page.getByLabel('Metric values').fill('1,2,3,4,5,6,7,8');
   await page.getByRole('button', { name: 'Check metrics' }).click();
-  await page.getByText('Detector unavailable').waitFor();
+  await page.getByText('Check unavailable').waitFor();
 
   await open('/settings/notifications', 'Notifications');
   await page.getByRole('checkbox', { name: 'PagerDuty' }).check();
@@ -170,7 +170,7 @@ try {
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('secureflow.notificationPreferences')).pagerduty), true);
 
   for (const [path, heading] of paths) {
-    for (const mode of ['dark']) {
+    for (const mode of ['light']) {
       await page.evaluate(({ mode, signedIn }) => {
         localStorage.setItem('secureflow-theme', mode);
         if (signedIn) localStorage.setItem('token', 'fixture-token');

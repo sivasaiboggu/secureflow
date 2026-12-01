@@ -77,7 +77,7 @@ export function PolicyChecks() {
   }
 
   return <div className="page policy-page">
-    <PageHeader title="Policy checks" description="Review control results and resource evidence from finished scans." />
+    <PageHeader title="Policy checks" description="See which checks passed and failed, and what each one found." />
     <div className="policy-layout">
       <section className="ledger policy-filters">
         <SectionHeading title="Filters" />
@@ -100,7 +100,7 @@ export function PolicyChecks() {
           </div>
           {scansLoading && <p className="meta" role="status">Loading scan runs…</p>}
           {scanError && <p className="meta" role="status">Could not load the scan list. <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry</button></p>}
-          <p className="meta">Expand a check to inspect its evidence.</p>
+          <p className="meta">Open a check to see what it found.</p>
         </div>
       </section>
       <section className="ledger">
@@ -117,11 +117,11 @@ export function PolicyChecks() {
                   </summary>
                   <div className="policy-evidence stack">
                     <ul className="policy-meta meta">
-                      <li>{check.control_level ? 'Control result' : 'Resource evidence'}</li>
+                      <li>{check.control_level ? 'Account check' : 'Resource check'}</li>
                       <li>{check.sample ? 'Sample scan' : 'Scan'} {check.scan_id.slice(0, 8)}</li>
                       {check.checked_at && <li>{checkedAt(check.checked_at)}</li>}
                     </ul>
-                    {check.control_level && check.status === 'PASS' ? <p>Account scope</p>
+                    {check.control_level && check.status === 'PASS' ? <p>Whole account</p>
                       : <ul>{(check.violating_resources.length ? check.violating_resources : [check.resource_id]).map(resource => <li key={resource}>
                         <Link className="text-link" to={`/vulnerabilities?${new URLSearchParams({ q: resource })}`}>{resource}</Link>
                       </li>)}</ul>}

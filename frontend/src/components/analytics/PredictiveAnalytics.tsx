@@ -35,12 +35,12 @@ function cloudTrailContext(payload: string): EventContext {
 
 function MetricOutcome({ data }: { data: MetricResult }) {
   if (data.method === 'unavailable' || data.is_anomaly == null) {
-    return <Notice tone="warning"><strong>Detector unavailable</strong><p>{data.error || 'Set up a local anomaly model to assess these metrics.'}</p></Notice>;
+    return <Notice tone="warning"><strong>Check unavailable</strong><p>{data.error || 'This check is not set up on this deployment yet.'}</p></Notice>;
   }
   return <Notice tone={data.is_anomaly ? 'warning' : 'info'}>
-    <strong>{data.is_anomaly ? 'Outlier flagged for review' : 'No outlier flag. Validation is still required.'}</strong>
-    <p>Uncalibrated anomaly score: {data.anomaly_score?.toFixed(4) ?? 'unavailable'}</p>
-    {data.algorithm && <p className="meta">Method: {data.algorithm}</p>}
+    <strong>{data.is_anomaly ? 'Outlier flagged for review' : 'Nothing stood out. Check the numbers yourself before you move on.'}</strong>
+    <p>Uncalibrated score: {data.anomaly_score?.toFixed(4) ?? 'unavailable'} (a rough guide, not a verdict)</p>
+    {data.algorithm && <p className="meta">Checked with: {data.algorithm}</p>}
   </Notice>;
 }
 
@@ -95,12 +95,12 @@ export function PredictiveAnalytics() {
   }
 
   return <div className="page">
-    <PageHeader title="Log and metric review" description="Review CloudTrail events and metric readings. Scanner severity uses CVSS rules." />
+    <PageHeader title="Log and metric review" description="Look over CloudTrail events and metric readings. Scanner severity uses CVSS rules." />
     <div className="split analytics-split">
       <section className="ledger">
         <SectionHeading title="CloudTrail log review" />
         <form className="stack section-body" onSubmit={reviewLog} aria-busy={logLoading}>
-          <p className="muted">Review the sample event or paste one CloudTrail event.</p>
+          <p className="muted">Review the sample event, or paste in one of your own.</p>
           <div className="field">
             <label htmlFor="log-payload">Event payload</label>
             <textarea id="log-payload" className="mono" rows={9} spellCheck={false} value={logText} onChange={event => setLogText(event.target.value)} />
@@ -113,7 +113,7 @@ export function PredictiveAnalytics() {
           {logResult && <div className="stack">
             <Notice tone={logResult.result.is_threat ? 'warning' : 'info'}>
               <strong>{logResult.result.is_threat ? 'Flagged for review' : 'No flag. Review the event in context.'}</strong>
-              {logResult.result.confidence != null && Number.isFinite(logResult.result.confidence) && <p>Uncalibrated score {logResult.result.confidence.toFixed(3)}</p>}
+              {logResult.result.confidence != null && Number.isFinite(logResult.result.confidence) && <p>Uncalibrated score {logResult.result.confidence.toFixed(3)} (a rough guide, not a verdict)</p>}
               {logResult.result.method && <p className="meta">{logResult.result.method.replace(/_/g, ' ')}</p>}
             </Notice>
             {Object.values(logResult.context).some(Boolean) && <dl className="event-context">
@@ -127,7 +127,7 @@ export function PredictiveAnalytics() {
       <section className="ledger">
         <SectionHeading title="Metric anomaly check" />
         <form className="stack section-body" onSubmit={reviewMetrics} aria-busy={metricLoading}>
-          <p className="muted">Use a trained local detector to flag metric readings for review.</p>
+          <p className="muted">Check eight metric readings for anything out of the ordinary.</p>
           <div className="field">
             <label htmlFor="metric-values">Metric values</label>
             <input id="metric-values" className="mono" value={metricsText} aria-describedby="metric-hint" onChange={event => setMetricsText(event.target.value)} />

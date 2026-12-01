@@ -1,5 +1,5 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: night-watch console (by request) · nav: rail + top bar · signature: the watch log, one line per fact · states: empty, error, loading, retry
- * axes: slate + one phosphor green · contrast: pass · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: audit office in daylight (by request) · nav: rail + top bar · signature: the case file, one fact per line · states: empty, error, loading, retry
+ * axes: stone paper + one deep teal · contrast: pass · v3.0.0 */
 @import "tailwindcss";
 @import "./theme/tokens.css";
 
@@ -50,9 +50,9 @@ hr { border: 0; border-top: 1px solid var(--line); }
 code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .muted { color: var(--subtle); }
-.number, time { font-family: var(--type-data); font-variant-numeric: tabular-nums; }
+.number, time { font-family: var(--type-family); font-variant-numeric: tabular-nums; }
 .status, .posture-number, .posture-totals dd, .priority-score strong,
-.severity-list dd, .framework-row dd, .trend-scale, .trend-dates, .event-context dd { font-family: var(--type-data); font-variant-numeric: tabular-nums; }
+.severity-list dd, .framework-row dd, .trend-scale, .trend-dates, .event-context dd { font-family: var(--type-family); font-variant-numeric: tabular-nums; }
 .skip-link { position: fixed; left: var(--space-4); top: var(--space-4); z-index: 20; background: var(--surface); padding: var(--space-2) var(--space-4); transform: translateY(-150%); }
 .skip-link:focus { transform: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -90,7 +90,7 @@ small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .button:hover:not(:disabled) { background: var(--hover); }
 .button:active:not(:disabled, :focus-visible) { transform: scale(.97); }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--on-accent)); }
+.button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
 .button:disabled { background: var(--hover); color: var(--subtle); border-color: var(--control); }
 .icon-button { width: 44px; padding-inline: 0; }
 .text-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -119,10 +119,18 @@ small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .notice strong { color: var(--tone, var(--text)); }
 .empty-state, .loading-state { display: grid; justify-items: start; gap: var(--space-2); padding-block: var(--space-6); color: var(--subtle); }
 .empty-state strong { color: var(--text); }
+/* Skeleton tables: static stone bars that match the final rows, no movement. */
+.skeleton-table { width: 100%; border-collapse: collapse; }
+.skeleton-table td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.skeleton-table td:last-child { padding-right: 0; }
+.skeleton-bar { display: block; height: 14px; border-radius: var(--radius-control); background: var(--hover); }
+.skeleton-bar.short { width: 32%; }
+.skeleton-bar.mid { width: 58%; }
+.skeleton-bar.long { width: 84%; }
 .loading-rule { height: 4px; width: 72px; background: var(--accent); border-radius: var(--radius-control); transform-origin: left; }
 @keyframes loading-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.toast { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 10; max-width: min(440px, calc(100% - 32px)); display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2); background: var(--surface); box-shadow: var(--elevation-2); border-radius: var(--radius-sheet); }
-.toast[data-leaving="true"] { opacity: 0; transform: translateY(8px); }
+.toast { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 10; max-width: min(440px, calc(100% - 32px)); display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--elevation-2); border-radius: var(--radius-sheet); }
+.toast[data-leaving="true"] { opacity: 0; transform: translateY(8px); transition: opacity var(--motion-leave) var(--ease-out), transform var(--motion-leave) var(--ease-out); }
 .toast .notice { padding-inline: var(--space-2); }
 
 .field { display: grid; gap: var(--space-2); min-width: 0; }
@@ -145,8 +153,8 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .meter-fill { display: block; height: 100%; background: var(--tone, var(--accent)); transform-origin: left; transform: scaleX(var(--meter-scale)); }
 .meter-row { display: grid; grid-template-columns: minmax(32px, 1fr) auto; gap: var(--space-2); align-items: center; }
 
-.sheet { position: fixed; inset: 0; margin: auto; max-width: calc(100% - 32px); width: 480px; max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: var(--radius-sheet); background: var(--surface); color: var(--text); box-shadow: var(--elevation-2); display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; }
-.sheet::backdrop { background: var(--overlay); opacity: .72; }
+.sheet { position: fixed; inset: 0; margin: auto; max-width: calc(100% - 32px); width: 480px; max-height: calc(100% - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: var(--surface); color: var(--text); box-shadow: var(--elevation-2); display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; }
+.sheet::backdrop { background: var(--overlay); opacity: .5; }
 .sheet-drawer { inset: 0 0 0 auto; width: min(620px, 100%); max-width: 100%; max-height: none; height: 100%; margin: 0; border-radius: 0; }
 .sheet-inner { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .sheet-header, .sheet-body { padding: var(--space-5); }
@@ -331,17 +339,36 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
     .sheet-drawer { transform: translateX(100%); }
     .sheet::backdrop { opacity: 0; }
   }
+  /* Finding status changes crossfade instead of jumping. */
+  @keyframes status-swap { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: blur(0); } }
+  .status-swap { display: inline-block; animation: status-swap var(--motion-status) var(--ease-out); }
+  /* Live scan rows fade in as the feed updates, with a small rise so the
+     change reads as movement, not a jump. */
+  .scan-table tbody tr { transition: opacity var(--motion-row) var(--ease-out), transform var(--motion-row) var(--ease-out); }
+  @starting-style { .scan-table tbody tr { opacity: 0; transform: translateY(4px); } }
+  /* The view picker opens instantly when it comes from the keyboard. */
+  .sheet-instant, .sheet-instant::backdrop { transition: none; }
+  @starting-style { .sheet-instant { opacity: 1; transform: none; } .sheet-instant::backdrop { opacity: .5; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }
   .button:active:not(:disabled, :focus-visible) { transform: none; }
   .side-link, .severity-option, .policy-check summary, .ledger-table tbody tr,
-  .notification-row, .priority-row, .meter-fill, .toast, .sheet, .sheet::backdrop { transition: none; animation: none; }
+  .notification-row, .priority-row, .meter-fill { transition: none; animation: none; }
+  /* Tiered, not nuked: slides become short opacity fades, so the change
+     still reads without any movement. */
+  .toast { transition: opacity 150ms ease-out; }
+  @starting-style { .toast { opacity: 0; } }
+  .sheet { transition: opacity 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete; }
+  .sheet::backdrop { transition: opacity 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete; }
+  @starting-style { .sheet, .sheet-drawer { opacity: 0; transform: none; } .sheet::backdrop { opacity: 0; } }
+  .sheet-instant, .sheet-instant::backdrop { transition: none; }
+  .status-swap { animation: none; }
   .loading-rule { animation: none; transform: scaleX(1); }
 }
 
-/* The rail frames the register. The register owns the strongest surface edge. */
+/* The rail frames the case file. The register owns the strongest surface edge. */
 @media (min-width: 1024px) {
   .workspace { display: grid; grid-template-columns: 224px minmax(0, 1fr); max-width: 1488px; margin-inline: auto; }
   .console-header { position: sticky; top: 0; height: 100svh; overflow-y: auto; display: flex; flex-direction: column; border-bottom: 0; border-inline-end: 1px solid var(--line); }

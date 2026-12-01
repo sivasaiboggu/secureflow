@@ -1,9 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { api } from '../../services/api';
-import { LoadingSpinner } from '../common/LoadingSpinner';
 import { useToast } from '../common/ToastContext';
-import { apiMessage, EmptyState, Meter, Notice, PageHeader, SectionHeading, Sheet, Status, TextLink } from '../common/Workspace';
+import { apiMessage, EmptyState, Meter, Notice, PageHeader, SectionHeading, Sheet, SkeletonTable, Status, TextLink } from '../common/Workspace';
 
 interface Scan {
   id: string;
@@ -114,16 +113,16 @@ export function ScanList() {
   }
 
   return <div className="page scan-page">
-    <PageHeader title="Scans" description="Run checks against a cloud account and follow each run."
+    <PageHeader title="Scans" description="Start a check on a cloud account and follow it as it runs."
       action={<button type="button" className="button primary" onClick={openModal}><Plus size={18} aria-hidden="true" />New scan</button>} />
     <div className="stack">
-      <p className="scope-note">Demo scans use sample data. Completed runs cover implemented checks.</p>
+      <p className="scope-note">Demo scans use sample data. Finished runs cover the checks this deployment can run.</p>
       {scanError && <Notice tone="error">{scanError}{scans && ' Showing the last successful load.'}
         <div><button type="button" className="text-link" onClick={() => { setScanError(''); setRevision(previous => previous + 1); }}>Retry</button></div>
       </Notice>}
       <section className="ledger">
         <SectionHeading title="Scan history" action={scans && <span className="meta">{scans.length} shown</span>} />
-        {!scans && !scanError && <LoadingSpinner label="Loading scan history…" />}
+        {!scans && !scanError && <div className="section-body"><SkeletonTable columns={6} label="Loading scan history…" /></div>}
         {scans?.length === 0 && <EmptyState title="No scans yet"><p>Start a new scan to check a cloud account.</p></EmptyState>}
         {!!scans?.length && <div className="table-wrap">
           <table className="ledger-table scan-table" aria-label="Scan history">

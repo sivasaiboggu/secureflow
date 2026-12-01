@@ -40,7 +40,7 @@ export function NotificationSettings() {
   }
 
   return <div className="page">
-    <PageHeader title="Notifications" description="Save your preferred alert channels in this browser." />
+    <PageHeader title="Notifications" description="Choose how you want to hear about new findings. Your choices stay in this browser." />
     <div className="split">
       <section className="ledger">
         <SectionHeading title="Preferred channels" />
@@ -60,8 +60,8 @@ export function NotificationSettings() {
         </form>
       </section>
       <aside className="ledger">
-        <SectionHeading title="Browser storage" />
-        <p className="muted section-body">This browser stores your choices. Alert delivery and device sync require server support.</p>
+        <SectionHeading title="Where this is saved" />
+        <p className="muted section-body">Your choices stay in this browser. Sending alerts from the server needs server setup.</p>
       </aside>
     </div>
   </div>;
