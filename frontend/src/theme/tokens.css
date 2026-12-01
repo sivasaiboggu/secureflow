@@ -66,8 +66,7 @@
   --motion-loading: 800ms;
   --motion-status: 200ms;
   --motion-row: 200ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow: #16181b29;
   --transparent: transparent;
   --elevation-2: 0 16px 40px var(--shadow);

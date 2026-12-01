@@ -79,7 +79,7 @@ export function Login() {
         <ShieldCheck size={48} strokeWidth={1.5} aria-hidden="true" />
         <h2>See what needs fixing</h2>
         <p className="muted">Check your cloud accounts, look over what the scans found, and save a fix to review.</p>
-        <p className="login-watch">7 scanners check your accounts against CIS, NIST, PCI DSS, HIPAA and GDPR.</p>
+        <p className="login-watch">7 scanners check your accounts against CIS, NIST, PCI&nbsp;DSS, HIPAA and GDPR.</p>
 
       </section>
     </div>
