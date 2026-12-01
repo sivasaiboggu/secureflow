@@ -36,6 +36,7 @@ input, select, textarea { caret-color: var(--accent); }
 html, body { overflow-x: clip; }
 body { min-width: 0; margin: 0; }
 h1, h2, h3 { min-width: 0; overflow-wrap: break-word; font-weight: var(--weight-semibold); line-height: 1.1; letter-spacing: 0; text-wrap: balance; }
+strong { font-weight: var(--weight-semibold); }
 h1 { font-size: var(--type-title); letter-spacing: -.02em; }
 h2 { font-size: var(--type-section); }
 h3 { font-size: var(--type-detail); }
@@ -216,7 +217,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .posture-number span { font-size: var(--type-unit); color: var(--subtle); letter-spacing: 0; margin-left: var(--space-1); font-variant-numeric: tabular-nums; }
 .posture-inner .meta { margin-top: var(--space-1); }
 .posture-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface); border-radius: var(--radius-sheet); border: 1px solid var(--line); }
-.posture-totals > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: var(--space-1); padding: var(--space-4); min-width: 0; border-left: 1px solid var(--line); }
+.posture-totals > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); padding: var(--space-5) var(--space-6); min-width: 0; border-left: 1px solid var(--line); }
 .posture-totals > div:first-child { border-left: 0; }
 .posture-totals dt { color: var(--subtle); font-size: var(--type-caption); line-height: 1.3; }
 .posture-totals dd { font-size: var(--type-total); font-weight: var(--weight-semibold); color: var(--tone, var(--text)); letter-spacing: 0; line-height: 1.05; }
@@ -228,7 +229,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .priority-row .row-title { line-height: 1.3; }
 .priority-row:hover { background: var(--hover); }
 .priority-score { display: grid; justify-items: end; gap: var(--space-1); flex: none; }
-.priority-score strong { font-size: var(--type-section); }
+.priority-score strong { font-size: var(--type-score); line-height: 1.05; }
 .severity-list dd { display: grid; width: 56%; grid-template-columns: 1fr minmax(20px,auto); align-items: center; text-align: right; gap: var(--space-2); }
 .framework-row dd { width: 60%; }
 .trend { display: grid; margin-top: var(--space-4); grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-3); font-family: var(--type-data); font-size: var(--type-caption); color: var(--subtle); }
@@ -257,6 +258,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .finding-toolbar > *, .policy-layout > * { min-width: 0; }
 .finding-table, .scan-table, .user-table { table-layout: fixed; }
 .finding-table th:first-child { width: 52%; }
+.finding-table td.number { font-weight: var(--weight-semibold); }
 .finding-table th:last-child { width: 14%; }
 .finding-link > span { min-width: 0; overflow-wrap: anywhere; }
 .finding-link small { display: block; }
@@ -358,14 +360,16 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
   .notification-row, .priority-row, .meter-fill { transition: none; animation: none; }
   /* Tiered, not nuked: slides become short opacity fades, so the change
      still reads without any movement. */
-  .toast { transition: opacity 150ms ease-out; }
+  .toast { transition: opacity 150ms var(--ease-out); }
   @starting-style { .toast { opacity: 0; } }
-  .sheet { transition: opacity 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete; }
-  .sheet::backdrop { transition: opacity 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete; }
+  .sheet { transition: opacity 150ms var(--ease-out), display 150ms allow-discrete, overlay 150ms allow-discrete; }
+  .sheet::backdrop { transition: opacity 150ms var(--ease-out), display 150ms allow-discrete, overlay 150ms allow-discrete; }
   @starting-style { .sheet, .sheet-drawer { opacity: 0; transform: none; } .sheet::backdrop { opacity: 0; } }
   .sheet-instant, .sheet-instant::backdrop { transition: none; }
   .status-swap { animation: none; }
   .loading-rule { animation: none; transform: scaleX(1); }
+  /* No moving light without motion: the static wash stays. */
+  .posture-totals::after { display: none; }
 }
 
 /* The rail frames the case file. The register owns the strongest surface edge. */
@@ -398,6 +402,14 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 }
 .status { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: color-mix(in srgb, var(--tone, var(--subtle)) 10%, var(--transparent)); }
 .priority-ledger .priority-row { min-height: 72px; }
-.posture-totals { background: var(--rail); }
+/* Daylight falls across the totals strip, a tone shift inside the one stone
+   neutral: pale where the light lands, rail where it rests. */
+.posture-totals { background: linear-gradient(115deg, #f3f0e8 0%, var(--rail) 55%, #e4e0d3 100%); }
+/* Pointer-driven daylight: a soft band of light that follows the pointer
+   across the totals strip and glides back to rest when it leaves. The band
+   is a tone shift inside the one stone neutral, and it never loops. */
+.posture-totals { position: relative; overflow: hidden; }
+.posture-totals::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .45) 50%, transparent 68%); transform: translateX(calc(var(--light-x, 50%) - 50%)); transition: transform var(--motion-daylight) var(--ease-out); }
+.posture-totals > div { position: relative; z-index: 1; }
 .posture-totals > div { border-color: var(--line); }
 .settings-split > .ledger { align-self: start; }

@@ -49,7 +49,8 @@
   --type-control: .875rem;
   --type-section: clamp(1.125rem, 1rem + .35vw, 1.375rem);
   --type-detail: 1.0625rem;
-  --type-total: 1.875rem;
+  --type-total: 2rem;
+  --type-score: 1.75rem;
   --type-unit: .56em;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -66,6 +67,7 @@
   --motion-loading: 800ms;
   --motion-status: 200ms;
   --motion-row: 200ms;
+  --motion-daylight: 300ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow: #16181b29;
   --transparent: transparent;
