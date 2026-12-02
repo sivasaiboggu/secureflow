@@ -192,7 +192,19 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .login-intro { order: -1; background: var(--rail); border: 1px solid var(--line); border-radius: var(--radius-sheet); }
 .login-watch { font-family: var(--type-data); font-size: var(--type-caption); color: var(--subtle); }
 .login-intro h2 { font-size: var(--type-title); max-width: 12ch; margin-bottom: var(--space-3); }
-.login-intro svg { color: var(--accent); margin-bottom: var(--space-8); }
+/* The desk scene: a window with blinds, daylight across the desk, an open
+   case file with a teal stamp, and a stack of closed files. Drawn in code,
+   no image. The light in it settles once when the page opens. */
+.desk-scene { display: block; width: 100%; height: auto; margin-bottom: var(--space-6); }
+.desk-scene-window { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.desk-scene-slat { fill: var(--neutral-600); }
+.desk-scene-light { fill: #ffffff; opacity: .5; }
+.desk-scene-light-soft { fill: #ffffff; opacity: .3; }
+.desk-scene-desk { fill: #e4e0d3; }
+.desk-scene-page { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.desk-scene-rule { fill: var(--line); }
+.desk-scene-stamp { fill: none; stroke: var(--accent); stroke-width: 2; }
+.desk-scene-stamp-check { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .login-form-section { display: grid; align-content: center; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: var(--surface); color: var(--text); }
 .login-form { display: grid; gap: var(--space-6); }
 .login-form h1 { margin-bottom: var(--space-2); }
@@ -319,6 +331,9 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .code-block { background: var(--rail); border: 1px solid var(--line); padding: var(--space-3); font-size: var(--type-control); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .event-context dd { text-align: right; }
 .event-context dt { color: var(--subtle); }
+/* The teal stamp on a fixed finding: a rubber stamp on the case file, set
+   at a slight angle, landing once when the drawer shows it. */
+.case-stamp { display: inline-flex; align-items: center; justify-content: center; justify-self: start; padding: var(--space-1) var(--space-3); color: var(--accent); font-weight: var(--weight-semibold); font-size: var(--type-control); line-height: 1.25; border: 2px solid var(--accent); border-radius: var(--radius-control); outline: 1px solid var(--accent); outline-offset: 3px; transform: rotate(-4deg); }
 
 
 
@@ -348,10 +363,17 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
      change reads as movement, not a jump. */
   .scan-table tbody tr { transition: opacity var(--motion-row) var(--ease-out), transform var(--motion-row) var(--ease-out); }
   @starting-style { .scan-table tbody tr { opacity: 0; transform: translateY(4px); } }
+  /* The desk light settles once when the sign-in page opens, and the fixed
+     stamp lands once when the drawer shows it. Neither ever loops. */
+  .desk-light { animation: desk-light-settle var(--motion-settle) var(--ease-out) both; }
+  .case-stamp { animation: stamp-land var(--motion-panel) var(--ease-out); }
   /* The view picker opens instantly when it comes from the keyboard. */
   .sheet-instant, .sheet-instant::backdrop { transition: none; }
   @starting-style { .sheet-instant { opacity: 1; transform: none; } .sheet-instant::backdrop { opacity: .5; } }
 }
+
+@keyframes desk-light-settle { from { transform: translateX(-48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
+@keyframes stamp-land { from { transform: rotate(-4deg) scale(1.12); opacity: .55; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }
@@ -370,6 +392,8 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
   .loading-rule { animation: none; transform: scaleX(1); }
   /* No moving light without motion: the static wash stays. */
   .posture-totals::after { display: none; }
+  /* The desk light and the stamp sit at rest with no motion. */
+  .desk-light, .case-stamp { animation: none; }
 }
 
 /* The rail frames the case file. The register owns the strongest surface edge. */
@@ -409,7 +433,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
    across the totals strip and glides back to rest when it leaves. The band
    is a tone shift inside the one stone neutral, and it never loops. */
 .posture-totals { position: relative; overflow: hidden; }
-.posture-totals::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .45) 50%, transparent 68%); transform: translateX(calc(var(--light-x, 50%) - 50%)); transition: transform var(--motion-daylight) var(--ease-out); }
+.posture-totals::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, .5) 50%, transparent 74%); transform: translateX(calc(var(--light-x, 50%) - 50%)); transition: transform var(--motion-daylight) var(--ease-out); }
 .posture-totals > div { position: relative; z-index: 1; }
 .posture-totals > div { border-color: var(--line); }
 .settings-split > .ledger { align-self: start; }

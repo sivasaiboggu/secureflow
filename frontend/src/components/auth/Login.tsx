@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod/mini';
 import { api, apiUnavailableReason, safeReturnTo, storeSession } from '../../services/api';
@@ -76,7 +76,38 @@ export function Login() {
         </div>
       </section>
       <section className="login-intro">
-        <ShieldCheck size={48} strokeWidth={1.5} aria-hidden="true" />
+        <svg className="desk-scene" viewBox="0 0 560 240" role="img" aria-label="An audit office in daylight: a window with blinds, light across the desk, and an open case file with a teal stamp">
+          <rect className="desk-scene-window" x="28" y="14" width="176" height="104" />
+          <rect className="desk-scene-slat" x="28" y="24" width="176" height="5" />
+          <rect className="desk-scene-slat" x="28" y="44" width="176" height="5" />
+          <rect className="desk-scene-slat" x="28" y="64" width="176" height="5" />
+          <rect className="desk-scene-slat" x="28" y="84" width="176" height="5" />
+          <rect className="desk-scene-desk" x="0" y="196" width="560" height="44" />
+          <rect className="desk-scene-slat" x="0" y="196" width="560" height="2" />
+          <g className="desk-light">
+            <polygon className="desk-scene-light" points="70,118 150,118 250,196 170,196" />
+            <polygon className="desk-scene-light-soft" points="180,118 214,118 314,196 280,196" />
+          </g>
+          <rect className="desk-scene-page" x="56" y="158" width="30" height="8" />
+          <rect className="desk-scene-page" x="56" y="164" width="96" height="32" />
+          <g transform="rotate(-3 250 196)">
+            <rect className="desk-scene-page" x="190" y="152" width="120" height="44" />
+            <rect className="desk-scene-rule" x="200" y="162" width="100" height="2" />
+            <rect className="desk-scene-rule" x="200" y="172" width="100" height="2" />
+            <rect className="desk-scene-rule" x="200" y="182" width="100" height="2" />
+          </g>
+          <g transform="rotate(2 370 196)">
+            <rect className="desk-scene-page" x="310" y="150" width="120" height="46" />
+            <rect className="desk-scene-rule" x="320" y="160" width="80" height="2" />
+            <rect className="desk-scene-rule" x="320" y="170" width="80" height="2" />
+            <g transform="rotate(-6 373 175)">
+              <rect className="desk-scene-stamp" x="346" y="162" width="54" height="26" />
+              <path className="desk-scene-stamp-check" d="M358 175 l6 6 l12 -13" />
+            </g>
+          </g>
+          <rect className="desk-scene-page" x="396" y="150" width="140" height="13" />
+          <rect className="desk-scene-page" x="404" y="163" width="140" height="13" />
+        </svg>
         <h2>See what needs fixing</h2>
         <p className="muted">Check your cloud accounts, look over what the scans found, and save a fix to review.</p>
         <p className="login-watch">7 scanners check your accounts against CIS, NIST, PCI&nbsp;DSS, HIPAA and GDPR.</p>
