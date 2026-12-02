@@ -3,6 +3,8 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { signInUrl } from './services/api';
 import { Login } from './components/auth/Login';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
+
+const About = lazy(() => import('./components/about/About').then(module => ({ default: module.About })));
 import { MissingPage, ReferencePage } from './components/common/ReferencePages';
 
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
@@ -23,6 +25,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to={home} replace />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/about" element={<About />} />
       <Route path="/privacy" element={<ReferencePage kind="privacy" returnTo={home} />} />
       <Route path="/usage" element={<ReferencePage kind="usage" returnTo={home} />} />
       <Route element={isAuthenticated ? <Outlet /> : <Navigate to={signInUrl(pathname + search + hash)} replace />}>

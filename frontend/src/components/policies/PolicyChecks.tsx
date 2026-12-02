@@ -77,10 +77,10 @@ export function PolicyChecks() {
   }
 
   return <div className="page policy-page">
-    <PageHeader title="Policy checks" description="See which checks passed and failed, and what each one found." />
+    <PageHeader title="Policy checks" description="See which checks passed and failed, and what each one found." eyebrow="Checks" />
     <div className="policy-layout">
       <section className="ledger policy-filters">
-        <SectionHeading title="Filters" />
+        <SectionHeading title="Filters" eyebrow="Narrow it down" />
         <div className="section-body stack">
           <div className="field">
             <label htmlFor="policy-scan">Scan run</label>
@@ -104,12 +104,12 @@ export function PolicyChecks() {
         </div>
       </section>
       <section className="ledger">
-        <SectionHeading title="Results" />
+        <SectionHeading title="Results" eyebrow="What the checks found" />
         {error ? <Notice tone="error">{error} <button className="text-link" type="button" onClick={() => setReload(n => n + 1)}>Retry</button></Notice>
           : !checks ? <LoadingSpinner label="Loading policy checks…" />
             : checks.length === 0 ? <EmptyState title="No checks in this view"><p>Change the filters or run a scan to collect results.</p></EmptyState>
               : <ul className="policy-results">{checks.slice(0, pageSize).map(check => <li key={check.id}>
-                <details className="policy-check">
+                <details className="policy-check" data-tone={check.status === 'PASS' ? 'success' : 'error'}>
                   <summary>
                     <span className="policy-id">{check.framework.replace(/_/g, ' ')} {check.control_id}</span>
                     <span className="row-title">{check.title}</span>

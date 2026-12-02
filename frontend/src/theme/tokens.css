@@ -58,6 +58,8 @@
   --type-caption: .8125rem;
   --type-title: clamp(2.375rem, 1.8rem + 1.8vw, 3.5rem);
   --type-display: clamp(2.5rem, 1.7rem + 2vw, 3.75rem);
+  /* Eyebrow labels: mono, tracked out, teal. One per section, never a sentence. */
+  --type-eyebrow: .75rem;
   --motion-press: 150ms;
   --motion-hover: 150ms;
   --motion-panel: 280ms;

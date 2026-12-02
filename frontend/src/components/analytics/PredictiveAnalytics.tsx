@@ -95,10 +95,10 @@ export function PredictiveAnalytics() {
   }
 
   return <div className="page">
-    <PageHeader title="Log and metric review" description="Look over CloudTrail events and metric readings. Scanner severity uses CVSS rules." />
+    <PageHeader title="Log and metric review" description="Look over CloudTrail events and metric readings. Scanner severity uses CVSS rules." eyebrow="Review" />
     <div className="split analytics-split">
       <section className="ledger">
-        <SectionHeading title="CloudTrail log review" />
+        <SectionHeading title="CloudTrail log review" eyebrow="Logs" />
         <form className="stack section-body" onSubmit={reviewLog} aria-busy={logLoading}>
           <p className="muted">Review the sample event, or paste in one of your own.</p>
           <div className="field">
@@ -125,7 +125,7 @@ export function PredictiveAnalytics() {
         </form>
       </section>
       <section className="ledger">
-        <SectionHeading title="Metric anomaly check" />
+        <SectionHeading title="Metric anomaly check" eyebrow="Metrics" />
         <form className="stack section-body" onSubmit={reviewMetrics} aria-busy={metricLoading}>
           <p className="muted">Check eight metric readings for anything out of the ordinary.</p>
           <div className="field">

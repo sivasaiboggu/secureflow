@@ -79,10 +79,10 @@ export function CloudAccounts() {
   }
 
   return <div className="page accounts-page">
-    <PageHeader title="Cloud accounts" description="Register an AWS account or use sample data to try a scan." />
+    <PageHeader title="Cloud accounts" description="Register an AWS account or use sample data to try a scan." eyebrow="Accounts" />
     <div className="split settings-split">
       <section className="ledger">
-        <SectionHeading title="Saved accounts" action={!loading && !loadError && <span className="meta">{accounts.length} shown</span>} />
+        <SectionHeading title="Saved accounts" eyebrow="Saved" action={!loading && !loadError && <span className="meta">{accounts.length} shown</span>} />
         {loading && <LoadingSpinner label="Loading cloud accounts…" />}
         {!loading && loadError && <div className="section-body"><Notice tone="error">{loadError}
           <div><button type="button" className="text-link" onClick={() => void fetchAccounts()}>Retry</button></div>
@@ -95,7 +95,7 @@ export function CloudAccounts() {
         </li>)}</ul>}
       </section>
       <section className="ledger">
-        <SectionHeading title="Register an account" />
+        <SectionHeading title="Register an account" eyebrow="New account" />
         <form className="stack section-body" onSubmit={register} aria-busy={submitting}>
           {message && <Notice tone="success">{message}<div><TextLink to="/scans">View scans</TextLink></div></Notice>}
           {error && <Notice tone="error">{error}</Notice>}

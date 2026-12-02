@@ -113,7 +113,7 @@ export function ScanList() {
   }
 
   return <div className="page scan-page">
-    <PageHeader title="Scans" description="Start a check on a cloud account and follow it as it runs."
+    <PageHeader title="Scans" description="Start a check on a cloud account and follow it as it runs." eyebrow="Scans"
       action={<button type="button" className="button primary" onClick={openModal}><Plus size={18} aria-hidden="true" />New scan</button>} />
     <div className="stack">
       <p className="scope-note">Demo scans use sample data. Finished runs cover the checks this deployment can run.</p>
@@ -121,7 +121,7 @@ export function ScanList() {
         <div><button type="button" className="text-link" onClick={() => { setScanError(''); setRevision(previous => previous + 1); }}>Retry</button></div>
       </Notice>}
       <section className="ledger">
-        <SectionHeading title="Scan history" action={scans && <span className="meta">{scans.length} shown</span>} />
+        <SectionHeading title="Scan history" eyebrow="History" action={scans && <span className="meta">{scans.length} shown</span>} />
         {!scans && !scanError && <div className="section-body"><SkeletonTable columns={6} label="Loading scan history…" /></div>}
         {scans?.length === 0 && <EmptyState title="No scans yet"><p>Start a new scan to check a cloud account.</p></EmptyState>}
         {!!scans?.length && <div className="table-wrap">

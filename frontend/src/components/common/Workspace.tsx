@@ -5,23 +5,23 @@ import { Link } from 'react-router-dom';
 export function BrandMark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="brand-mark" fill="none">
-      <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="m8 12 3 3 5-6" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill="currentColor" stroke="none" />
+      <path d="m7 12.5 3.2 3.2L17 9" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function PageHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+export function PageHeader({ title, description, action, eyebrow }: { title: string; description: string; action?: ReactNode; eyebrow?: string }) {
   return (
     <header className="page-header">
-      <div><h1>{title}</h1><p>{description}</p></div>
+      <div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1><p>{description}</p></div>
       {action && <div className="page-actions">{action}</div>}
     </header>
   );
 }
 
-export function SectionHeading({ title, action, id }: { title: string; action?: ReactNode; id?: string }) {
-  return <div className="section-heading"><h2 id={id}>{title}</h2>{action}</div>;
+export function SectionHeading({ title, action, id, eyebrow }: { title: string; action?: ReactNode; id?: string; eyebrow?: string }) {
+  return <div className="section-heading"><div className="section-heading-text">{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2 id={id}>{title}</h2></div>{action}</div>;
 }
 
 export function TextLink({ to, children }: { to: string; children: ReactNode }) {
@@ -76,8 +76,8 @@ export function Meter({ value, label, tone }: { value: number; label: string; to
   </span>;
 }
 
-export function Sheet({ title, closeLabel, onClose, drawer = false, instant = false, children }: {
-  title: string; closeLabel: string; onClose: () => void; drawer?: boolean; instant?: boolean; children: ReactNode;
+export function Sheet({ title, closeLabel, onClose, drawer = false, instant = false, eyebrow, children }: {
+  title: string; closeLabel: string; onClose: () => void; drawer?: boolean; instant?: boolean; eyebrow?: string; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -101,7 +101,7 @@ export function Sheet({ title, closeLabel, onClose, drawer = false, instant = fa
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="sheet-inner">
-        <header className="sheet-header"><h2 id={id}>{title}</h2><button type="button" className="button icon-button" onClick={onClose} aria-label={closeLabel}><X size={18} aria-hidden="true" /></button></header>
+        <header className="sheet-header"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2 id={id}>{title}</h2></div><button type="button" className="button icon-button" onClick={onClose} aria-label={closeLabel}><X size={18} aria-hidden="true" /></button></header>
         <div className="sheet-body">{children}</div>
       </div>
     </dialog>

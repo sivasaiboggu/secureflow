@@ -26,9 +26,9 @@ export function UserManagement() {
   }, []);
 
   return <div className="page">
-    <PageHeader title="User directory" description="Members, roles and account status in your organization." />
+    <PageHeader title="User directory" description="Members, roles and account status in your organization." eyebrow="People" />
     <section className="ledger">
-      <SectionHeading title="Organization members" action={users && <span className="meta">{users.length} shown</span>} />
+      <SectionHeading title="Organization members" eyebrow="Members" action={users && <span className="meta">{users.length} shown</span>} />
       {!users && !error && <LoadingSpinner label="Loading members…" />}
       {error && <div className="section-body"><Notice tone="error">{error}
         <div><button type="button" className="text-link" onClick={() => void load()}>Retry</button></div>

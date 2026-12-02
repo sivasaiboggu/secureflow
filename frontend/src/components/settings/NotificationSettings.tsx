@@ -40,10 +40,10 @@ export function NotificationSettings() {
   }
 
   return <div className="page">
-    <PageHeader title="Notifications" description="Choose how you want to hear about new findings. Your choices stay in this browser." />
+    <PageHeader title="Notifications" description="Choose how you want to hear about new findings. Your choices stay in this browser." eyebrow="Alerts" />
     <div className="split">
       <section className="ledger">
-        <SectionHeading title="Preferred channels" />
+        <SectionHeading title="Preferred channels" eyebrow="Channels" />
         <form onSubmit={save}>
           {channels.map(({ key, icon: Icon, name }) => <label key={key} className="line-row notification-row">
             <Icon size={20} aria-hidden="true" /><span className="row-title">{name}</span>
@@ -60,7 +60,7 @@ export function NotificationSettings() {
         </form>
       </section>
       <aside className="ledger">
-        <SectionHeading title="Where this is saved" />
+        <SectionHeading title="Where this is saved" eyebrow="Storage" />
         <p className="muted section-body">Your choices stay in this browser. Sending alerts from the server needs server setup.</p>
       </aside>
     </div>
