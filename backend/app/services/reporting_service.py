@@ -1,25 +1,33 @@
 from sqlalchemy.orm import Session
-from typing import Dict, Any, List
-from app.database.models import Scan, Vulnerability, ComplianceCheck
+from typing import Dict, Any
+from app.database.models import ComplianceCheck, Vulnerability
 from app.database.repositories.scan_repo import scan_repo
-from app.database.repositories.vulnerability_repo import vulnerability_repo
+from app.utils.timestamps import utcnow_iso
+
+SEVERITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
 class ReportingService:
     """Formats scan results and compliance audit logs into downloadable JSON files"""
-    
+
     def generate_json_compliance_report(self, db: Session, scan_id: str) -> Dict[str, Any]:
         scan = scan_repo.get_by_id(db, scan_id)
         if not scan:
             raise ValueError(f"Scan '{scan_id}' not found.")
-            
-        vulns = vulnerability_repo.list_by_scan(db, scan_id)
+
+        vulns = db.query(Vulnerability).filter(Vulnerability.scan_id == scan_id).all()
         checks = db.query(ComplianceCheck).filter(ComplianceCheck.scan_id == scan_id).all()
-        
+
+        # A downloaded report must read the same on every generation: order
+        # findings by severity (critical first, unknown last) then id, and
+        # checks by framework then control, never by database row order.
+        vulns.sort(key=lambda v: (SEVERITY_RANK.get(str(v.severity).upper(), len(SEVERITY_RANK)), v.id))
+        checks.sort(key=lambda c: (c.framework or "", c.control_id or "", c.id))
+
         report = {
             "report_metadata": {
                 "scan_id": scan_id,
                 "cloud_account_id": scan.cloud_account_id,
-                "generated_at": datetime_now_iso(),
+                "generated_at": utcnow_iso(),
                 "status": scan.status
             },
             "posture_summary": {
@@ -49,8 +57,5 @@ class ReportingService:
             ]
         }
         return report
-
-def datetime_now_iso() -> str:
-    return utcnow_iso()
 
 reporting_service = ReportingService()

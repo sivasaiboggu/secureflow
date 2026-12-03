@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List
@@ -9,6 +10,7 @@ from app.api.deps import get_current_user
 from app.database.models import User, CloudAccount, Scan
 from app.schemas.scan import ScanCreate, ScanResponse, CloudAccountCreate, CloudAccountResponse
 from app.services.scan_service import scan_service, ScanDispatchUnknown
+from app.services.reporting_service import reporting_service
 
 from app.security.credential_store import seal_credentials, CredentialStorageError
 
@@ -102,3 +104,16 @@ def get_scan_details(scan_id: str, db: Session = Depends(get_db), current_user: 
     if not scan or scan.organization_id != current_user.organization_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan record not found.")
     return scan
+
+
+@router.get("/{scan_id}/report")
+def download_scan_report(scan_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Downloads the scan's findings and compliance checks as one JSON report"""
+    scan = scan_service.get_scan(db, scan_id)
+    if not scan or scan.organization_id != current_user.organization_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan record not found.")
+    report = reporting_service.generate_json_compliance_report(db, scan_id)
+    return JSONResponse(
+        content=report,
+        headers={"Content-Disposition": f'attachment; filename="secureflow-report-{scan_id}.json"'},
+    )
