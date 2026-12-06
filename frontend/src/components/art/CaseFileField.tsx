@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-/* Daylight through blinds: thin shafts of light drift slowly down and
-   across the panel, the way sun comes through the audit office window.
-   Seeded, so the same seed always draws the same light. Plain canvas,
-   no extra library. */
+/* Sweep lines: thin lines drift slowly down and across the panel, the
+   way a scanner passes over the yard. Seeded, so the same seed always
+   draws the same lines. Plain canvas, no extra library. */
 
-export type FieldColor = 'daylight' | 'teal' | 'ink';
+export type FieldColor = 'tag' | 'ink' | 'paper';
 
 export interface FieldSettings {
   seed: number;
@@ -14,12 +13,12 @@ export interface FieldSettings {
   color: FieldColor;
 }
 
-export const CHOSEN_FIELD: FieldSettings = { seed: 20261202, speed: 0.5, lines: 110, color: 'daylight' };
+export const CHOSEN_FIELD: FieldSettings = { seed: 20261205, speed: 0.5, lines: 110, color: 'tag' };
 
 const COLORS: Record<FieldColor, string> = {
-  daylight: '255, 255, 255',
-  teal: '14, 107, 92',
-  ink: '22, 24, 27',
+  tag: '242, 183, 5',
+  ink: '28, 26, 22',
+  paper: '255, 255, 255',
 };
 
 function mulberry32(seed: number) {
@@ -182,5 +181,5 @@ export function CaseFileField({ seed, speed, lines, color, label }: FieldSetting
     };
   }, [seed, speed, lines, color]);
 
-  return <canvas ref={canvasRef} className="generative-field" aria-hidden="true" role="presentation" data-field-label={label ?? 'Daylight through blinds'} />;
+  return <canvas ref={canvasRef} className="generative-field" aria-hidden="true" role="presentation" data-field-label={label ?? 'Sweep lines'} />;
 }

@@ -1,10 +1,11 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: audit office in daylight (by request) · nav: rail + top bar · signature: the case file, one fact per line · states: empty, error, loading, retry
- * axes: stone paper + one deep teal · contrast: pass · v3.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: inspection yard (by request) · nav: rail + top bar · signature: the tally board, one fact per line · states: empty, error, loading, retry
+ * axes: bone paper + one safety yellow tag · contrast: pass · v4.0.0 */
 @import "tailwindcss";
 @import "./theme/tokens.css";
 
 @theme inline {
   --font-sans: var(--type-family);
+  --font-display: var(--type-display);
   --font-mono: var(--type-data);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -15,6 +16,7 @@
   --color-rule: var(--line);
   --color-control: var(--control);
   --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
   --color-high: var(--high);
@@ -35,16 +37,17 @@
 input, select, textarea { caret-color: var(--accent); }
 html, body { overflow-x: clip; }
 body { min-width: 0; margin: 0; }
-h1, h2, h3 { min-width: 0; overflow-wrap: break-word; font-weight: var(--weight-semibold); line-height: 1.1; letter-spacing: 0; text-wrap: balance; }
+h1, h2 { min-width: 0; overflow-wrap: break-word; font-family: var(--font-display); font-weight: var(--weight-semibold); line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
+h3 { min-width: 0; overflow-wrap: break-word; font-weight: var(--weight-semibold); line-height: 1.1; letter-spacing: 0; text-wrap: balance; }
 strong { font-weight: var(--weight-semibold); }
 h1 { font-size: var(--type-title); letter-spacing: -.02em; }
 h2 { font-size: var(--type-section); }
 h3 { font-size: var(--type-detail); }
-p { max-width: 68ch; }
+p { max-width: 68ch; text-wrap: pretty; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: var(--transparent); }
 a, button, select { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 3px; }
 #main:focus { outline: none; }
 a { color: inherit; }
 hr { border: 0; border-top: 1px solid var(--line); }
@@ -52,6 +55,7 @@ code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-
 small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .muted { color: var(--subtle); }
 .number, time { font-family: var(--type-family); font-variant-numeric: tabular-nums; }
+.posture-number, .posture-totals dd, .file-score strong, .priority-score strong, .finding-table td.number { font-family: var(--type-display); }
 .status, .posture-number, .posture-totals dd, .priority-score strong,
 .severity-list dd, .framework-row dd, .trend-scale, .trend-dates, .event-context dd { font-family: var(--type-family); font-variant-numeric: tabular-nums; }
 .skip-link { position: fixed; left: var(--space-4); top: var(--space-4); z-index: 20; background: var(--surface); padding: var(--space-2) var(--space-4); transform: translateY(-150%); }
@@ -65,11 +69,11 @@ small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .nav-group-label { display: none; }
 .console-top, .side-navigation { max-width: 1488px; margin-inline: auto; padding-inline: var(--gutter); }
 .console-top { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.brand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); font-size: var(--type-section); letter-spacing: -.02em; line-height: 1.15; }
-/* The brand mark is a teal stamp: a filled square with a white check. */
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-weight: var(--weight-semibold); font-size: var(--type-section); letter-spacing: -.01em; line-height: 1.15; }
+/* The brand mark is a tag: a filled yellow square with an ink check. */
 .brand-mark { width: 36px; height: 36px; color: var(--accent); flex: none; }
-/* Eyebrow labels: mono, tracked out, teal. One short label per section. */
-.eyebrow { margin: 0 0 var(--space-1); font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+/* Eyebrow labels: mono, tracked out, deep tag yellow. One short label per section. */
+.eyebrow { margin: 0 0 var(--space-1); font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep); }
 .view-picker-results .side-link { display: flex; }
 .bar-actions { display: flex; align-items: center; gap: var(--space-2); }
 .side-navigation { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
@@ -98,7 +102,7 @@ small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
 .button:disabled { background: var(--hover); color: var(--subtle); border-color: var(--control); }
 .icon-button { width: 44px; padding-inline: 0; }
-.text-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.text-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
 
 .text-link:hover { color: var(--text); }
 
@@ -106,7 +110,7 @@ small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 .section-heading { min-height: 64px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); padding: var(--space-3) 0; }
 .section-heading-text { min-width: 0; }
 .section-heading-text h2 { display: flex; align-items: center; gap: var(--space-2); }
-/* The stamp tick: a small teal square ahead of every section title. */
+/* The tag tick: a small yellow square ahead of every section title. */
 .section-heading-text h2::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--accent); border-radius: 2px; }
 .section-body { padding-block: var(--space-4); }
 .stack { display: grid; gap: var(--space-4); }
@@ -121,7 +125,7 @@ small, .meta { font-size: var(--type-caption); color: var(--subtle); }
 [data-tone="high"] { --tone: var(--high); }
 [data-tone="warning"] { --tone: var(--warning); }
 [data-tone="success"] { --tone: var(--success); }
-[data-tone="accent"] { --tone: var(--accent); }
+[data-tone="accent"] { --tone: var(--accent-deep); }
 .notice { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-left: 2px solid var(--tone, var(--accent)); background: var(--surface); }
 .notice svg { margin-top: var(--space-1); color: var(--tone, var(--accent)); flex: none; }
 .notice > div { min-width: 0; overflow-wrap: anywhere; }
@@ -149,7 +153,7 @@ select { padding-right: var(--space-6); }
 textarea { resize: vertical; }
 input::placeholder, textarea::placeholder { color: var(--subtle); opacity: 1; }
 input:not([type="checkbox"], [type="radio"]):disabled { background: var(--hover); color: var(--subtle); }
-input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-deep); flex: none; }
 .check-line { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .table-wrap { min-width: 0; max-width: 100%; }
@@ -198,28 +202,17 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .login-grid { display: grid; width: min(100%, 1056px); margin: auto; padding: var(--space-8) var(--gutter); }
 .login-intro, .login-form-section { min-width: 0; padding: var(--space-5); }
 .login-intro { order: -1; background: var(--rail); border: 1px solid var(--line); border-radius: var(--radius-sheet); position: relative; overflow: hidden; }
-/* The generative daylight field sits behind the intro copy. It is faint
+/* The generative sweep lines sit behind the intro copy. They are faint
    on purpose: the headline stays the thing you read. */
 .generative-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .login-intro > :not(.generative-field) { position: relative; z-index: 1; }
 .login-watch { font-family: var(--type-data); font-size: var(--type-caption); color: var(--subtle); }
 .login-intro h2 { font-size: var(--type-title); max-width: 12ch; margin-bottom: var(--space-3); }
-/* The desk scene: a window with blinds, daylight across the desk, an open
-   case file with a teal stamp, and a stack of closed files. Drawn in code,
-   no image. The light in it settles once when the page opens. */
-.desk-scene { display: block; width: 100%; height: auto; margin-bottom: var(--space-6); }
-.desk-scene-window { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
-.desk-scene-slat { fill: var(--neutral-600); }
-.desk-scene-light { fill: #ffffff; opacity: .5; }
-.desk-scene-light-soft { fill: #ffffff; opacity: .3; }
-/* Blind shadows on the desk: faint strips of the slats in the settling
-   light, same 700ms as the light, no new moment. */
-.desk-scene-shadow { fill: var(--neutral-600); opacity: .16; }
-.desk-scene-desk { fill: #e4e0d3; }
-.desk-scene-page { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
-.desk-scene-rule { fill: var(--line); }
-.desk-scene-stamp { fill: none; stroke: var(--accent); stroke-width: 2; }
-.desk-scene-stamp-check { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* The yard photo: a real photograph of the yard, set as a plate above
+   the headline. The bone ground behind it is the fallback: the image
+   hides itself if it fails to load, so the panel holds as a clean plate. */
+.yard-photo { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--rail); border: 1px solid var(--line); border-radius: var(--radius-sheet); margin-bottom: var(--space-6); }
+.yard-photo[hidden] { display: none; }
 .login-form-section { display: grid; align-content: center; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius-sheet); background: var(--surface); color: var(--text); }
 .login-form { display: grid; gap: var(--space-6); }
 .login-form h1 { margin-bottom: var(--space-2); }
@@ -231,7 +224,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
   .login-form-section { padding: var(--space-10); border-start-end-radius: 0; border-end-end-radius: 0; }
   .login-intro { display: grid; align-content: center; grid-column: 2; grid-row: 1; order: 0; padding: var(--space-12); background: var(--rail); border: 1px solid var(--line); border-inline-start: 0; border-radius: 0 var(--radius-sheet) var(--radius-sheet) 0; }
 }
-.login-intro h2 .accent-word { color: var(--accent); }
+.login-intro h2 .accent-word { color: var(--accent-deep); }
 
 .dashboard > .notice, .finding-page > .notice { margin-bottom: var(--space-5); }
 .refresh-status { display: grid; gap: var(--space-1); }
@@ -241,15 +234,15 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .posture-reading > :last-child { flex: 1 1 14rem; color: var(--subtle); }
 .posture-label { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--subtle); }
 .posture-unavailable { color: var(--subtle); font-weight: var(--weight-semibold); }
-.posture-number { font-size: var(--type-display); font-weight: var(--weight-semibold); letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.posture-number { font-size: var(--type-display-size); font-weight: var(--weight-semibold); letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .posture-number span { font-size: var(--type-unit); color: var(--subtle); letter-spacing: 0; margin-left: var(--space-1); font-variant-numeric: tabular-nums; }
 .posture-inner .meta { margin-top: var(--space-1); }
-/* The morning file: one sheet for the four figures of the day. The figure
-   sits on top, the label under it in mono caps, and a teal edge runs
-   across the top of the sheet like a file tab. */
-.morning-file-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
-.morning-file-head .eyebrow { margin: 0; }
-.posture-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface); border-radius: var(--radius-sheet); border: 1px solid var(--line); border-top: 3px solid var(--accent); }
+/* The tally board: one sheet for the four figures of the day. The figure
+   sits on top, the label under it in mono caps, and a yellow edge is
+   drawn across the top of the sheet once, like the scanner passing over. */
+.tally-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
+.tally-head .eyebrow { margin: 0; }
+.posture-totals { position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface); border-radius: var(--radius-sheet); border: 1px solid var(--line); }
 .posture-totals > div { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-5) var(--space-6); min-width: 0; border-left: 1px solid var(--line); }
 .posture-totals > div:first-child { border-left: 0; }
 .posture-totals dt { order: 2; color: var(--subtle); font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .1em; text-transform: uppercase; line-height: 1.4; }
@@ -271,14 +264,14 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .trend { display: grid; margin-top: var(--space-4); grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-3); font-family: var(--type-data); font-size: var(--type-caption); color: var(--subtle); }
 .trend-scale, .trend-rules { display: flex; flex-direction: column; justify-content: space-between; }
 .trend-scale { padding-block: var(--space-1); text-align: right; line-height: 1; }
-.trend-plot { height: 144px; position: relative; color: var(--accent); }
+.trend-plot { height: 144px; position: relative; color: var(--accent-deep); }
 .trend-chart { position: absolute; inset: 8px 0; }
 .trend-rules { position: absolute; inset: 0; }
 .trend-rules i { border-top: 1px solid var(--line); }
 .trend-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .trend-point { position: absolute; width: 8px; height: 8px; background: var(--accent); transform: translate(-50%, -50%); }
 .trend-dates { grid-column: 2; display: flex; justify-content: space-between; margin-top: var(--space-2); gap: var(--space-2); }
-.chart-values summary { cursor: pointer; width: max-content; min-height: 44px; align-content: center; font-size: var(--type-control); color: var(--accent); }
+.chart-values summary { cursor: pointer; width: max-content; min-height: 44px; align-content: center; font-size: var(--type-control); color: var(--accent-deep); }
 .scope-note { color: var(--subtle); border-left: 2px solid var(--control); padding-left: var(--space-3); }
 
 /* Responsive tables keep a single readable subject and status column. */
@@ -312,8 +305,8 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .severity-option { position: relative; display: flex; align-items: center; min-height: 44px; padding: var(--space-1) var(--space-2); border: 1px solid var(--control); border-radius: var(--radius-control); font-size: var(--type-control); cursor: pointer; }
 .severity-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .severity-option:hover, .severity-option:has(:checked) { background: var(--hover); }
-.severity-option:has(:checked) { border-color: var(--accent); color: var(--accent); font-weight: var(--weight-semibold); }
-.severity-option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.severity-option:has(:checked) { border-color: var(--accent-deep); color: var(--accent-deep); font-weight: var(--weight-semibold); }
+.severity-option:has(:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
 .pagination { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; padding-block: var(--space-4); border-top: 1px solid var(--line); }
 .triage-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
 .triage-form .field { flex: 1 1 160px; }
@@ -359,14 +352,14 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .code-block { background: var(--rail); border: 1px solid var(--line); padding: var(--space-3); font-size: var(--type-control); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .event-context dd { text-align: right; }
 .event-context dt { color: var(--subtle); }
-/* The finding drawer opens like a case file: an eyebrow, the title, then a
-   facts row with severity, status, and the score set big. */
+/* The finding drawer opens like a tagged file: an eyebrow, the title,
+   then a facts row with severity, status, and the score set big. */
 .sheet-header .eyebrow { margin: 0 0 var(--space-1); }
 .file-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .file-score { display: flex; align-items: baseline; gap: var(--space-2); margin-inline-start: auto; }
 .file-score strong { font-size: var(--type-score); line-height: 1.05; font-variant-numeric: tabular-nums; }
 .file-score small { font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .12em; color: var(--subtle); }
-.case-stamp { display: inline-flex; align-items: center; justify-content: center; justify-self: start; padding: var(--space-1) var(--space-3); color: var(--accent); font-weight: var(--weight-semibold); font-size: var(--type-control); line-height: 1.25; border: 2px solid var(--accent); border-radius: var(--radius-control); outline: 1px solid var(--accent); outline-offset: 3px; transform: rotate(-4deg); }
+.case-tag { display: inline-flex; align-items: center; justify-content: center; justify-self: start; padding: var(--space-1) var(--space-3); background: var(--accent); color: var(--on-accent); font-weight: var(--weight-semibold); font-size: var(--type-control); line-height: 1.25; border: 2px solid var(--accent-deep); border-radius: var(--radius-control); transform: rotate(-3deg); }
 
 
 
@@ -400,17 +393,17 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
      400ms meter timing, mirroring the scan rows. */
   .trend { transition: opacity var(--motion-meter) var(--ease-out), transform var(--motion-meter) var(--ease-out); }
   @starting-style { .trend { opacity: 0; transform: translateY(4px); } }
-  /* The desk light settles once when the sign-in page opens, and the fixed
-     stamp lands once when the drawer shows it. Neither ever loops. */
-  .desk-light { animation: desk-light-settle var(--motion-settle) var(--ease-out) both; }
-  .case-stamp { animation: stamp-land var(--motion-panel) var(--ease-out); }
+  /* The tally sweep draws itself once when the dashboard loads, and the
+     fixed tag lands once when the drawer shows it. Neither ever loops. */
+  .posture-totals::after { animation: tally-sweep var(--motion-sweep) var(--ease-out) both; }
+  .case-tag { animation: stamp-land var(--motion-panel) var(--ease-out); }
   /* The view picker opens instantly when it comes from the keyboard. */
   .sheet-instant, .sheet-instant::backdrop { transition: none; }
   @starting-style { .sheet-instant { opacity: 1; transform: none; } .sheet-instant::backdrop { opacity: .5; } }
 }
 
-@keyframes desk-light-settle { from { transform: translateX(-48px); opacity: .35; } to { transform: translateX(0); opacity: 1; } }
-@keyframes stamp-land { from { transform: rotate(-4deg) scale(1.12); opacity: .55; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+@keyframes tally-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes stamp-land { from { transform: rotate(-3deg) scale(1.12); opacity: .55; } to { transform: rotate(-3deg) scale(1); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .button { transition: none; }
@@ -427,10 +420,9 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
   .sheet-instant, .sheet-instant::backdrop { transition: none; }
   .status-swap { animation: none; }
   .loading-rule { animation: none; transform: scaleX(1); }
-  /* No moving light without motion: the static wash stays. */
-  .posture-totals::after { display: none; }
-  /* The desk light and the stamp sit at rest with no motion. */
-  .desk-light, .case-stamp { animation: none; }
+  /* With no motion the sweep sits drawn and the tag sits at rest. */
+  .posture-totals::after { animation: none; }
+  .case-tag { animation: none; }
 }
 
 /* The rail frames the case file. The register owns the strongest surface edge. */
@@ -464,32 +456,25 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 }
 .status { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: color-mix(in srgb, var(--tone, var(--subtle)) 10%, var(--transparent)); }
 .priority-ledger .priority-row { min-height: 72px; }
-/* Daylight falls across the totals strip, a tone shift inside the one stone
-   neutral: pale where the light lands, rail where it rests. */
-.posture-totals { background: linear-gradient(115deg, #f3f0e8 0%, var(--rail) 55%, #e4e0d3 100%); }
-/* Pointer-driven daylight: a soft band of light that follows the pointer
-   across the totals strip and glides back to rest when it leaves. The band
-   is a tone shift inside the one stone neutral, and it never loops. */
-.posture-totals { position: relative; overflow: hidden; }
-.posture-totals::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, .5) 50%, transparent 74%); transform: translateX(calc(var(--light-x, 50%) - 50%)); transition: transform var(--motion-daylight) var(--ease-out); }
-/* While the pointer moves, the band follows at once with no glide; the
-   450ms glide applies only when it returns to rest on leave. */
-.posture-totals[data-moving]::after { transition: none; }
+/* The sweep: a yellow rule draws itself across the top of the tally
+   board once when the dashboard loads, like the scanner passing over
+   the yard. It stays drawn. It never loops. */
+.posture-totals::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--accent); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; transform-origin: left; }
 .posture-totals > div { position: relative; z-index: 1; }
-.posture-totals > div { border-color: var(--line); }
 .settings-split > .ledger { align-self: start; }
 
 /* About page: built from the secureflow-brand skill. The hero carries the
-   generative daylight field; the scroll section carries the seal. The
+   generative sweep lines; the scroll section carries the seal. The
    rest of the page is calm, one fact per line. */
 .about-page { max-width: 1440px; margin-inline: auto; }
 .about-hero { position: relative; overflow: hidden; background: var(--rail); border-bottom: 1px solid var(--line); padding: var(--space-12) var(--gutter) var(--space-16); }
 .about-hero-copy { position: relative; z-index: 1; max-width: 620px; display: grid; gap: var(--space-4); justify-items: start; }
+.about-hero-copy p.muted, .about-field p.muted { max-width: 60ch; }
 .about-hero-copy .button { margin-top: var(--space-2); }
 .about-scroll-hint { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .14em; text-transform: uppercase; color: var(--subtle); }
 .about-field { display: grid; gap: var(--space-6); padding: var(--space-10) var(--gutter); border-bottom: 1px solid var(--line); }
 .about-controls { display: grid; gap: var(--space-4); align-content: start; }
-.about-controls input[type="range"] { padding: 0; accent-color: var(--accent); }
+.about-controls input[type="range"] { padding: 0; accent-color: var(--accent-deep); }
 .about-controls .button { justify-self: start; }
 .scroll-seal { display: grid; border-bottom: 1px solid var(--line); }
 .scroll-seal-stage { position: sticky; top: 0; height: 56svh; background: var(--canvas); overflow: hidden; }
@@ -497,7 +482,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .seal-fallback { display: grid; place-items: center; height: 100%; }
 .seal-fallback span { display: block; width: 160px; height: 160px; border: 10px solid var(--accent); border-radius: 50%; }
 /* The blinds: two stone panels with slat lines that part as the film
-   starts, opening the desk scene behind them. They are driven by the
+   starts, opening the yard scene behind them. They are driven by the
    scroll, never by time, and they never come back. */
 .film-blinds { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .film-blind { position: absolute; left: 0; right: 0; height: 50.5%; background: repeating-linear-gradient(180deg, var(--neutral-400) 0 16px, var(--neutral-500) 16px 18px); }
@@ -508,14 +493,14 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent);
 .film-route { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 88px; padding-inline: var(--space-4); pointer-events: none; }
 .film-route svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .film-route-track { fill: none; stroke: var(--line); stroke-width: 2; }
-.film-route-draw { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.film-route-draw { fill: none; stroke: var(--accent-deep); stroke-width: 2; stroke-linecap: round; }
 .film-route-stop { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
-.film-route-stop-lit { fill: var(--accent); }
+.film-route-stop-lit { fill: var(--accent-deep); }
 .film-route-label { font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .12em; text-transform: uppercase; fill: var(--subtle); }
-.film-route-label-lit { fill: var(--accent); }
+.film-route-label-lit { fill: var(--accent-deep); }
 .scroll-seal-chapters { display: grid; padding: 20vh var(--gutter); }
 .scroll-seal-chapter { min-height: 70vh; display: grid; align-content: center; gap: var(--space-2); max-width: 56ch; }
-.scroll-seal-chapter .chapter-number { font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.scroll-seal-chapter .chapter-number { font-family: var(--font-mono); font-size: var(--type-eyebrow); font-weight: var(--weight-semibold); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep); }
 .about-calm { padding: var(--space-10) var(--gutter) var(--space-16); display: grid; gap: var(--space-4); }
 .about-calm p { max-width: 62ch; }
 .about-list { list-style: none; margin: 0; padding: 0; max-width: 620px; }

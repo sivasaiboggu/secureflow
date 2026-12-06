@@ -4,8 +4,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 /* The scroll film: one pinned stage where scrolling flies the camera
-   across the audit desk, the blinds part to open the scene, and an audit
-   trail draws itself along the bottom, stop by stop. Scan, sort, stamp.
+   across the yard bench, the blinds part to open the scene, and an audit
+   trail draws itself along the bottom, stop by stop. Scan, sort, tag.
    One scroll value drives everything: camera, seal, pages, stamp, blinds,
    route, and chapters. Nothing here moves with time except the seal's
    slow breathing while the stage is on screen. */
@@ -88,7 +88,7 @@ function stampTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, 256, 160);
-    ctx.strokeStyle = '#0e6b5c';
+    ctx.strokeStyle = '#7a5200';
     ctx.lineWidth = 7;
     ctx.strokeRect(14, 14, 228, 132);
     ctx.lineWidth = 3;
@@ -147,8 +147,8 @@ export function ScrollSeal() {
       });
     }
 
-    /* The desk tableau: stone desk, white case file with two pages that
-       fan, the teal seal above it, blind slats behind, and a stamp mark
+    /* The bench tableau: stone bench, white case file with two pages that
+       fan, the yellow seal above it, blind slats behind, and a tag mark
        that appears on the file when the seal presses down. */
     let renderer: THREE.WebGLRenderer | null = null;
     let scene: THREE.Scene | null = null;
@@ -171,16 +171,16 @@ export function ScrollSeal() {
       fill.position.set(-3, 1.5, 2);
       scene.add(fill);
 
-      const teal = new THREE.MeshStandardMaterial({ color: 0x0e6b5c, roughness: 0.45, metalness: 0.05 });
+      const tag = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.45, metalness: 0.05 });
       const stone = new THREE.MeshStandardMaterial({ color: 0xe4e0d3, roughness: 0.8, metalness: 0 });
       const paper = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0 });
       const slat = new THREE.MeshStandardMaterial({ color: 0xc9c4b4, roughness: 0.85, metalness: 0 });
-      disposables.push(teal, stone, paper, slat);
+      disposables.push(tag, stone, paper, slat);
 
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.16, 4.6), stone);
-      desk.position.set(0, -0.56, 0);
-      scene.add(desk);
-      disposables.push(desk.geometry);
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.16, 4.6), stone);
+      bench.position.set(0, -0.56, 0);
+      scene.add(bench);
+      disposables.push(bench.geometry);
 
       const file = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 1.9), paper);
       file.position.set(0.6, -0.44, 0.1);
@@ -207,7 +207,7 @@ export function ScrollSeal() {
       }
 
       seal = new THREE.Group();
-      const head = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.08, 0.3, 64), teal);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.08, 0.3, 64), tag);
       const face = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.34, 48), paper);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.045, 16, 96), stone);
       ring.rotation.x = Math.PI / 2;

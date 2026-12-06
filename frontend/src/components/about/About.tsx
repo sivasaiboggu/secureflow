@@ -4,15 +4,15 @@ import { Link } from 'react-router-dom';
 import { CaseFileField, CHOSEN_FIELD, type FieldColor } from '../art/CaseFileField';
 import { ScrollSeal } from './ScrollSeal';
 
-/* About SecureFlow, built from the secureflow-brand skill: paper, white
-   files, one teal stamp. The hero carries the generative daylight field
-   with live controls; the scroll section carries the seal. The rest of
-   the page is calm on purpose. */
+/* About SecureFlow, built from the secureflow-brand skill: bone paper,
+   white panels, one safety yellow tag. The hero carries the generative
+   sweep lines with live controls; the scroll section carries the seal.
+   The rest of the page is calm on purpose. */
 
 const COLORS: { value: FieldColor; label: string }[] = [
-  { value: 'daylight', label: 'Daylight' },
-  { value: 'teal', label: 'Teal stamp' },
+  { value: 'tag', label: 'Tag yellow' },
   { value: 'ink', label: 'Ink' },
+  { value: 'paper', label: 'Paper' },
 ];
 
 export function About() {
@@ -23,9 +23,9 @@ export function About() {
 
   return <div className="about-page">
     <header className="about-hero">
-      <CaseFileField seed={seed} speed={speed} lines={lines} color={color} label="Daylight through blinds, live" />
+      <CaseFileField seed={seed} speed={speed} lines={lines} color={color} label="Sweep lines, live" />
       <div className="about-hero-copy">
-        <p className="meta">The audit office in daylight</p>
+        <p className="meta">The inspection yard</p>
         <h1>About SecureFlow</h1>
         <p className="muted">SecureFlow checks your cloud accounts, writes down what the scans
           find, and helps you close the worst of it first. It is built for the
@@ -37,11 +37,11 @@ export function About() {
     </header>
     <section className="about-field" aria-labelledby="field-heading">
       <div>
-        <p className="eyebrow">The daylight field</p>
-        <h2 id="field-heading">The light on this page</h2>
-        <p className="muted">The daylight behind the headline is drawn by a small seeded
+        <p className="eyebrow">The sweep lines</p>
+        <h2 id="field-heading">The lines on this page</h2>
+        <p className="muted">The lines behind the headline are drawn by a small seeded
           program, the same one on the sign-in page. Change the settings and
-          the light changes with them. Seed {CHOSEN_FIELD.seed} is the one we
+          the lines change with them. Seed {CHOSEN_FIELD.seed} is the one we
           ship.</p>
       </div>
       <div className="about-controls">
@@ -63,7 +63,7 @@ export function About() {
             {COLORS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </div>
-        <button type="button" className="button" onClick={() => { setSeed(CHOSEN_FIELD.seed); setSpeed(CHOSEN_FIELD.speed); setLines(CHOSEN_FIELD.lines); setColor(CHOSEN_FIELD.color); }}>Back to the shipped light</button>
+        <button type="button" className="button" onClick={() => { setSeed(CHOSEN_FIELD.seed); setSpeed(CHOSEN_FIELD.speed); setLines(CHOSEN_FIELD.lines); setColor(CHOSEN_FIELD.color); }}>Back to the shipped lines</button>
       </div>
     </section>
     <ScrollSeal />
@@ -72,7 +72,7 @@ export function About() {
       <h2 id="checks-heading">What it checks</h2>
       <p className="muted">7 scanners check your accounts against CIS, NIST, PCI DSS, HIPAA and
         GDPR. Findings carry a severity and a score, so the serious ones are
-        easy to spot and the fixed ones are stamped closed.</p>
+        easy to spot and the fixed ones are tagged fixed.</p>
       <ul className="about-list">
         <li><strong>CIS</strong><span>Cloud setup rules</span></li>
         <li><strong>NIST</strong><span>Security controls</span></li>

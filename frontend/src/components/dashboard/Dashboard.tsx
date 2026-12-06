@@ -87,24 +87,6 @@ export function Dashboard() {
 
   const currentRequest = useRef<AbortController | null>(null);
 
-  const totalsRef = useRef<HTMLDListElement | null>(null);
-
-  /* Daylight on the totals strip follows the pointer and glides back to rest.
-     The strip keeps its static wash when there is no pointer. */
-  const moveLight = (event: { clientX: number; clientY: number }) => {
-    const strip = totalsRef.current;
-    if (!strip) return;
-    const box = strip.getBoundingClientRect();
-    strip.dataset.moving = 'true';
-    strip.style.setProperty('--light-x', `${(event.clientX - box.left) / box.width * 100}%`);
-  };
-  const restLight = () => {
-    const strip = totalsRef.current;
-    if (!strip) return;
-    delete strip.dataset.moving;
-    strip.style.setProperty('--light-x', '50%');
-  };
-
   const refresh = useCallback(async (background = false) => {
     if (currentRequest.current) return;
     const request = new AbortController();
@@ -182,8 +164,8 @@ export function Dashboard() {
     {error && <Notice tone="error">Showing data from the last successful refresh. {error}</Notice>}
     <div className="stack-lg">
       <div>
-        <div className="morning-file-head"><p className="eyebrow">Today's file</p><p className="meta">Four figures from the latest scans</p></div>
-        <dl className="posture-totals" aria-label="Scan totals" ref={totalsRef} onPointerMove={moveLight} onPointerLeave={restLight}>
+        <div className="tally-head"><p className="eyebrow">Today's tally</p><p className="meta">Four figures from the latest scans</p></div>
+        <dl className="posture-totals" aria-label="Scan totals">
           <div><dt>Scan runs</dt><dd className="number">{numberFormat.format(scans.length)}</dd></div>
           <div><dt>Open findings</dt><dd className="number">{numberFormat.format(summary?.total_open_vulnerabilities ?? activeFindings.length)}</dd></div>
           <div><dt>Open critical findings</dt><dd className="number" data-tone="error">{numberFormat.format(count('CRITICAL'))}</dd></div>

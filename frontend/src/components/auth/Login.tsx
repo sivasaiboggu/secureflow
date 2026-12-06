@@ -78,42 +78,7 @@ export function Login() {
       </section>
       <section className="login-intro">
         <CaseFileField {...CHOSEN_FIELD} />
-        <svg className="desk-scene" viewBox="0 0 560 280" role="img" aria-label="An audit office in daylight: a window with blinds, light across the desk, and an open case file with a teal stamp">
-          <rect className="desk-scene-window" x="24" y="12" width="190" height="118" />
-          <rect className="desk-scene-slat" x="24" y="26" width="190" height="5" />
-          <rect className="desk-scene-slat" x="24" y="48" width="190" height="5" />
-          <rect className="desk-scene-slat" x="24" y="70" width="190" height="5" />
-          <rect className="desk-scene-slat" x="24" y="92" width="190" height="5" />
-          <rect className="desk-scene-slat" x="24" y="114" width="190" height="5" />
-          <rect className="desk-scene-desk" x="0" y="214" width="560" height="66" />
-          <rect className="desk-scene-slat" x="0" y="214" width="560" height="2" />
-          <g className="desk-light">
-            <polygon className="desk-scene-light" points="66,130 150,130 252,214 168,214" />
-            <polygon className="desk-scene-light-soft" points="176,130 212,130 314,214 278,214" />
-            <polygon className="desk-scene-shadow" points="118,214 146,214 186,280 158,280" />
-            <polygon className="desk-scene-shadow" points="210,214 238,214 278,280 250,280" />
-          </g>
-          <g transform="rotate(-3 116 193)">
-            <rect className="desk-scene-page" x="56" y="172" width="120" height="42" />
-            <rect className="desk-scene-rule" x="66" y="182" width="100" height="2" />
-            <rect className="desk-scene-rule" x="66" y="192" width="100" height="2" />
-            <rect className="desk-scene-rule" x="66" y="202" width="72" height="2" />
-          </g>
-          <g transform="rotate(2 256 191)">
-            <rect className="desk-scene-page" x="196" y="168" width="120" height="46" />
-            <rect className="desk-scene-rule" x="206" y="178" width="100" height="2" />
-            <rect className="desk-scene-rule" x="206" y="188" width="100" height="2" />
-            <rect className="desk-scene-rule" x="206" y="198" width="80" height="2" />
-            <g transform="rotate(-6 264 193)">
-              <rect className="desk-scene-stamp" x="238" y="180" width="54" height="26" />
-              <path className="desk-scene-stamp-check" d="M250 193 l6 6 l12 -13" />
-            </g>
-          </g>
-          <rect className="desk-scene-page" x="344" y="178" width="140" height="12" />
-          <rect className="desk-scene-page" x="352" y="192" width="140" height="12" />
-          <rect className="desk-scene-page" x="360" y="206" width="140" height="12" />
-          <rect className="desk-scene-page" x="180" y="206" width="42" height="4" transform="rotate(14 180 206)" />
-        </svg>
+        <img className="yard-photo" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&q=80&auto=format&fit=crop" alt="Two workers in orange vests and hard hats checking steel rods on a building site" onError={event => { event.currentTarget.hidden = true; }} />
         <h2>See what needs <span className="accent-word">fixing</span></h2>
         <p className="muted">Check your cloud accounts, look over what the scans found, and save a fix to review.</p>
         <p className="login-watch">7 scanners check your accounts against CIS, NIST, PCI&nbsp;DSS, HIPAA and GDPR.</p>
@@ -121,6 +86,7 @@ export function Login() {
       </section>
     </div>
     <footer className="login-footer">
+      <span className="meta">Photo: Unsplash</span>
       <Link className="text-link" to="/about">About SecureFlow</Link>
       <Link className="text-link" to="/privacy">Data and privacy</Link>
       <Link className="text-link" to="/usage">Usage scope</Link>

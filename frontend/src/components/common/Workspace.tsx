@@ -6,7 +6,7 @@ export function BrandMark() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="brand-mark" fill="none">
       <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill="currentColor" stroke="none" />
-      <path d="m7 12.5 3.2 3.2L17 9" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m7 12.5 3.2 3.2L17 9" stroke="#1c1a16" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
