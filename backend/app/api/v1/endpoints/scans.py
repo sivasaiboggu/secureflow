@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from typing import List
@@ -116,4 +116,18 @@ def download_scan_report(scan_id: str, db: Session = Depends(get_db), current_us
     return JSONResponse(
         content=report,
         headers={"Content-Disposition": f'attachment; filename="secureflow-report-{scan_id}.json"'},
+    )
+
+
+@router.get("/{scan_id}/findings.csv")
+def download_scan_findings_csv(scan_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Downloads the scan's findings as CSV, in the same order as the JSON report"""
+    scan = scan_service.get_scan(db, scan_id)
+    if not scan or scan.organization_id != current_user.organization_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan record not found.")
+    body = reporting_service.generate_findings_csv(db, scan_id)
+    return Response(
+        content=body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="secureflow-findings-{scan_id}.csv"'},
     )

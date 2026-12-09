@@ -1,3 +1,5 @@
+import csv
+import io
 from sqlalchemy.orm import Session
 from typing import Dict, Any
 from app.database.models import ComplianceCheck, Vulnerability
@@ -5,6 +7,36 @@ from app.database.repositories.scan_repo import scan_repo
 from app.utils.timestamps import utcnow_iso
 
 SEVERITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
+
+# The columns a reviewer gets when findings are exported for a spreadsheet.
+# Kept to what the scan actually stores; the JSON report carries the rest.
+FINDINGS_CSV_COLUMNS = [
+    "id", "severity", "cvss_score", "status", "resource_type", "resource_id", "resource_name", "title",
+]
+
+
+def ordered_findings(vulns) -> list:
+    """Findings in report order: severity (critical first, unknown last), then id.
+
+    Both the JSON report and the CSV export read through this so the two
+    downloads of one scan can never disagree on order.
+    """
+    return sorted(vulns, key=lambda v: (SEVERITY_RANK.get(str(v.severity).upper(), len(SEVERITY_RANK)), v.id))
+
+
+def csv_cell(value: Any) -> str:
+    """One spreadsheet cell, with a guard against formula injection.
+
+    A title or resource name that starts with = + - @ runs as a formula when
+    the file opens in a spreadsheet, so it is prefixed with an apostrophe.
+    """
+    if value is None:
+        return ""
+    text = str(value)
+    if text[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
 
 class ReportingService:
     """Formats scan results and compliance audit logs into downloadable JSON files"""
@@ -20,7 +52,7 @@ class ReportingService:
         # A downloaded report must read the same on every generation: order
         # findings by severity (critical first, unknown last) then id, and
         # checks by framework then control, never by database row order.
-        vulns.sort(key=lambda v: (SEVERITY_RANK.get(str(v.severity).upper(), len(SEVERITY_RANK)), v.id))
+        vulns = ordered_findings(vulns)
         checks.sort(key=lambda c: (c.framework or "", c.control_id or "", c.id))
 
         report = {
@@ -57,5 +89,26 @@ class ReportingService:
             ]
         }
         return report
+
+    def generate_findings_csv(self, db: Session, scan_id: str) -> str:
+        """The scan's findings as CSV, for a reviewer's spreadsheet.
+
+        Same rows and order as the JSON report's findings list. Only what the
+        scan stored is exported: no risk score, no recommendation text, and
+        no resource names the scan never captured.
+        """
+        scan = scan_repo.get_by_id(db, scan_id)
+        if not scan:
+            raise ValueError(f"Scan '{scan_id}' not found.")
+
+        vulns = db.query(Vulnerability).filter(Vulnerability.scan_id == scan_id).all()
+        buffer = io.StringIO()
+        # A fixed line terminator keeps the file identical across platforms;
+        # the csv module does the quoting and escaping of commas and quotes.
+        writer = csv.writer(buffer, lineterminator="\n")
+        writer.writerow(FINDINGS_CSV_COLUMNS)
+        for vuln in ordered_findings(vulns):
+            writer.writerow([csv_cell(getattr(vuln, column, None)) for column in FINDINGS_CSV_COLUMNS])
+        return buffer.getvalue()
 
 reporting_service = ReportingService()

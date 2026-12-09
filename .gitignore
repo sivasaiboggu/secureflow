@@ -27,3 +27,6 @@ frontend/.env
 .env
 .DS_Store
 Thumbs.db
+
+# Local SQLite database left behind by a pytest run pointed at a sqlite DATABASE_URL
+backend/test_sf.db

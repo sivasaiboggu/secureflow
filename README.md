@@ -336,6 +336,7 @@ of claiming applied NLP or autoencoder detection.
 ### Dashboard and findings
 - The dashboard shows per-framework pass rates from `GET /api/v1/compliance/summary` and up to five critical or high findings ordered by CVSS. Framework scores appear after scans evaluate controls. The overall rate uses passed checks divided by all evaluated checks across finished scans, and the trend shows each finished scan with evaluated checks.
 - Filter findings by severity or triage status, or search by title, resource ID or type. A finding opens in a drawer with available evidence, recommendations, related controls and Terraform code. Use “Save plan for review” to record a plan. Close the drawer with Escape, the close button or a click outside it.
+- A scan's findings download for offline review: `GET /api/v1/scans/{scan_id}/report` returns the whole report as JSON, and `GET /api/v1/scans/{scan_id}/findings.csv` returns the findings alone as CSV for a spreadsheet. Both use the same order (critical first, then by finding ID) and both stay inside the caller's organization. Cells that would run as a spreadsheet formula are prefixed with an apostrophe.
 
 ## Running tests
 

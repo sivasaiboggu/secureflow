@@ -103,3 +103,58 @@ def test_report_never_leaks_another_tenants_scan(api):
     assert response.status_code == 404
     assert "Foreign" not in response.text and "bucket" not in response.text
     assert client.get(f"{API}/scans/does-not-exist/report").status_code == 404
+
+
+def test_findings_csv_matches_the_report_order_and_names_the_file(api):
+    client, db = api
+    seed_scan(db)
+    response = client.get(f"{API}/scans/scan/findings.csv")
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/csv")
+    assert response.headers["content-disposition"] == 'attachment; filename="secureflow-findings-scan.csv"'
+    lines = response.text.splitlines()
+    assert lines[0] == "id,severity,cvss_score,status,resource_type,resource_id,resource_name,title"
+    # Same order as the JSON report: critical, high, low.
+    assert [line.split(",")[0] for line in lines[1:]] == ["v-crit", "v-high", "v-low"]
+    assert lines[1].split(",")[1] == "CRITICAL"
+    assert lines[1].split(",")[2] == "9.5"
+
+
+def test_findings_csv_quotes_commas_and_guards_spreadsheet_formulas(api):
+    client, db = api
+    db.add(Scan(id="tricky", cloud_account_id="primary", organization_id="org", status="COMPLETED", started_at=BASE))
+    db.add_all([
+        Vulnerability(id="v-formula", scan_id="tricky", resource_id="i-1", resource_type="EC2_INSTANCE",
+                      vulnerability_type="IMDS", severity="HIGH", cvss_score=7.0,
+                      title="=HYPERLINK(\"http://example.test\",\"click\")", status="OPEN"),
+        Vulnerability(id="v-comma", scan_id="tricky", resource_id="bucket, primary", resource_type="S3_BUCKET",
+                      vulnerability_type="PUBLIC_ACCESS", severity="LOW", cvss_score=2.0,
+                      title="Public bucket, unencrypted", status="OPEN"),
+    ])
+    db.commit()
+    lines = client.get(f"{API}/scans/tricky/findings.csv").text.splitlines()
+    formula_row = next(line for line in lines if line.startswith("v-formula"))
+    # The leading apostrophe stops the spreadsheet from running the cell as a
+    # formula; the embedded quotes are doubled by CSV escaping.
+    assert formula_row.split(",")[7].startswith("\"'=HYPERLINK(\"\"http://example.test\"\"")
+    comma_row = next(line for line in lines if line.startswith("v-comma"))
+    assert '"bucket, primary"' in comma_row
+    assert '"Public bucket, unencrypted"' in comma_row
+
+
+def test_findings_csv_for_an_empty_scan_is_a_header_only_file(api):
+    client, db = api
+    db.add(Scan(id="empty", cloud_account_id="primary", organization_id="org", status="RUNNING", started_at=BASE))
+    db.commit()
+    response = client.get(f"{API}/scans/empty/findings.csv")
+    assert response.status_code == 200, response.text
+    assert response.text == "id,severity,cvss_score,status,resource_type,resource_id,resource_name,title\n"
+
+
+def test_findings_csv_never_leaks_another_tenants_scan(api):
+    client, db = api
+    seed_scan(db, scan_id="foreign-scan", org="other-org", account="foreign")
+    response = client.get(f"{API}/scans/foreign-scan/findings.csv")
+    assert response.status_code == 404
+    assert "bucket" not in response.text
+    assert client.get(f"{API}/scans/does-not-exist/findings.csv").status_code == 404
