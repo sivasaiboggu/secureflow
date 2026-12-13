@@ -106,6 +106,25 @@ export function ScanList() {
     }
   }
 
+  // The findings download needs the session token, so it goes through the API
+  // client and then a blob URL: a plain link would arrive without the header
+  // and be refused. The file name comes from the response when it names one.
+  async function downloadFindings(scan: Scan) {
+    try {
+      const response = await api.get<Blob>(`/scans/${scan.id}/findings.csv`, { responseType: 'blob' });
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      const named = /filename="([^"]+)"/.exec(String(response.headers['content-disposition'] ?? ''));
+      link.download = named?.[1] ?? `secureflow-findings-${scan.id}.csv`;
+      link.click();
+      // Revoking straight away can cancel the download in some browsers.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      showToast(apiMessage(error, 'Could not download the findings.'), 'error');
+    }
+  }
+
   function openModal() {
     setSubmitError('');
     if (accountError && !accountsLoading) void fetchAccounts();
@@ -135,12 +154,14 @@ export function ScanList() {
                 <td><span className="row-title" title={scan.cloud_account_id}>{account?.name || scan.cloud_account_id}</span><small className="mono" title={scan.id}>{scan.id.slice(0, 12)}{scan.id.length > 12 && '…'}</small>
                   <small className="table-mobile-detail">{Math.round(scan.progress)}% complete. {finished ? `${scan.vulnerabilities_found} findings` : scan.status === 'FAILED' ? 'Run failed' : 'Results pending'}</small>
                   <small className="table-mobile-detail">{dateTime.format(new Date(scan.created_at))}</small>
-                  {finished && <span className="table-mobile-detail"><TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink></span>}</td>
+                  {finished && <span className="table-mobile-detail"><TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink>{' '}
+                    <button type="button" className="text-link" onClick={() => void downloadFindings(scan)} aria-label={`Download findings for scan ${scan.id}`}>Download CSV</button></span>}</td>
                 <td><Status tone={status.tone}>{status.label}</Status></td>
                 <td><div className="meter-row"><Meter value={scan.progress} label={`Progress for scan ${scan.id}`} tone={status.tone} /><span className="number">{Math.round(scan.progress)}%</span></div></td>
                 <td className="number">{finished ? scan.vulnerabilities_found : 'Unavailable'}</td>
                 <td><time dateTime={scan.created_at}>{dateTime.format(new Date(scan.created_at))}</time></td>
-                <td>{finished ? <TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink> : scan.status === 'FAILED' ? 'Unavailable' : 'Pending'}</td>
+                <td>{finished ? <><TextLink to={`/policies?${new URLSearchParams({ scan: scan.id })}`}>Checks</TextLink>{' '}
+                  <button type="button" className="text-link" onClick={() => void downloadFindings(scan)} aria-label={`Download findings for scan ${scan.id}`}>Download CSV</button></> : scan.status === 'FAILED' ? 'Unavailable' : 'Pending'}</td>
               </tr>;
             })}</tbody>
           </table>
