@@ -113,7 +113,7 @@ def test_findings_csv_matches_the_report_order_and_names_the_file(api):
     assert response.headers["content-type"].startswith("text/csv")
     assert response.headers["content-disposition"] == 'attachment; filename="secureflow-findings-scan.csv"'
     lines = response.text.splitlines()
-    assert lines[0] == "id,severity,cvss_score,status,resource_type,resource_id,resource_name,title"
+    assert lines[0] == "id,severity,cvss_score,status,resource_type,resource_id,resource_name,title,assigned_to,cve_id"
     # Same order as the JSON report: critical, high, low.
     assert [line.split(",")[0] for line in lines[1:]] == ["v-crit", "v-high", "v-low"]
     assert lines[1].split(",")[1] == "CRITICAL"
@@ -148,7 +148,7 @@ def test_findings_csv_for_an_empty_scan_is_a_header_only_file(api):
     db.commit()
     response = client.get(f"{API}/scans/empty/findings.csv")
     assert response.status_code == 200, response.text
-    assert response.text == "id,severity,cvss_score,status,resource_type,resource_id,resource_name,title\n"
+    assert response.text == "id,severity,cvss_score,status,resource_type,resource_id,resource_name,title,assigned_to,cve_id\n"
 
 
 def test_findings_csv_never_leaks_another_tenants_scan(api):
@@ -158,3 +158,35 @@ def test_findings_csv_never_leaks_another_tenants_scan(api):
     assert response.status_code == 404
     assert "bucket" not in response.text
     assert client.get(f"{API}/scans/does-not-exist/findings.csv").status_code == 404
+
+
+def test_findings_carry_their_triage_state_and_ownership(api):
+    client, db = api
+    db.add(Scan(id="triaged", cloud_account_id="primary", organization_id="org", status="COMPLETED", started_at=BASE))
+    db.add_all([
+        Vulnerability(id="v-done", scan_id="triaged", resource_id="bucket-1", resource_type="S3_BUCKET",
+                      vulnerability_type="PUBLIC_ACCESS", severity="CRITICAL", cvss_score=9.5,
+                      title="Public bucket", status="REMEDIATED", assigned_to="analyst@example.com",
+                      cve_id="CVE-2026-1234", discovered_at=BASE),
+        Vulnerability(id="v-open", scan_id="triaged", resource_id="i-1", resource_type="EC2_INSTANCE",
+                      vulnerability_type="IMDS", severity="LOW", cvss_score=2.0, title="IMDSv1", status="OPEN"),
+    ])
+    db.commit()
+
+    report = client.get(f"{API}/scans/triaged/report").json()
+    done, still_open = report["vulnerabilities_list"]
+    # An export that hid the triage state would read as if nothing was dealt with.
+    assert done["status"] == "REMEDIATED"
+    assert done["assigned_to"] == "analyst@example.com"
+    assert done["cve_id"] == "CVE-2026-1234"
+    assert done["discovered_at"].startswith("2026-10-01")
+    assert still_open["status"] == "OPEN"
+    # Nothing is invented for a finding that has no owner or CVE.
+    assert "assigned_to" not in still_open
+    assert "cve_id" not in still_open
+
+    lines = client.get(f"{API}/scans/triaged/findings.csv").text.splitlines()
+    assert lines[1].startswith("v-done,")
+    assert lines[1].endswith(",analyst@example.com,CVE-2026-1234")
+    assert lines[2].startswith("v-open,")
+    assert lines[2].endswith(",,")

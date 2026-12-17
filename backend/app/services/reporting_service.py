@@ -12,6 +12,7 @@ SEVERITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 # Kept to what the scan actually stores; the JSON report carries the rest.
 FINDINGS_CSV_COLUMNS = [
     "id", "severity", "cvss_score", "status", "resource_type", "resource_id", "resource_name", "title",
+    "assigned_to", "cve_id",
 ]
 
 
@@ -67,13 +68,20 @@ class ReportingService:
                 "passed_compliance_checks": scan.passed_checks,
                 "failed_compliance_checks": scan.failed_checks
             },
+            # Each finding carries its triage state, because an export that
+            # hides it reads as if nothing had been dealt with. Keys with no
+            # stored value are left out rather than written as null.
             "vulnerabilities_list": [
                 {
                     "id": v.id,
                     "title": v.title,
                     "severity": v.severity,
                     "resource_id": v.resource_id,
-                    "cvss_score": v.cvss_score
+                    "cvss_score": v.cvss_score,
+                    "status": v.status,
+                    **({"assigned_to": v.assigned_to} if v.assigned_to else {}),
+                    **({"cve_id": v.cve_id} if v.cve_id else {}),
+                    **({"discovered_at": v.discovered_at.isoformat()} if v.discovered_at else {}),
                 }
                 for v in vulns
             ],
@@ -95,7 +103,8 @@ class ReportingService:
 
         Same rows and order as the JSON report's findings list. Only what the
         scan stored is exported: no risk score, no recommendation text, and
-        no resource names the scan never captured.
+        no resource names the scan never captured. Triage ownership and the
+        CVE (when the scanner recorded one) travel with each finding.
         """
         scan = scan_repo.get_by_id(db, scan_id)
         if not scan:
