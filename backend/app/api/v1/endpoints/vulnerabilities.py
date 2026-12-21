@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from app.config.database import get_db
 from app.api.deps import get_current_user
@@ -60,6 +60,19 @@ def get_vulnerability_details(
     if not vuln:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Finding not found.")
     return vuln
+
+@router.get("/{vulnerability_id}/history", response_model=List[Dict[str, Any]])
+def get_finding_history(
+    vulnerability_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Lists the recorded triage changes and assignments for one finding, newest first"""
+    history = vulnerability_service.finding_history(db, vulnerability_id, current_user.organization_id)
+    if history is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Finding not found.")
+    return history
+
 
 @router.patch("/{vulnerability_id}/triage", response_model=VulnerabilityResponse)
 def update_finding_triage(
