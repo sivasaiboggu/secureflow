@@ -96,9 +96,14 @@ class ScanService:
                              .order_by(Scan.created_at.desc().nulls_last(), Scan.id)\
                              .offset(skip).limit(limit).all()
 
-    def list_vulnerabilities(self, db: Session, organization_id: str, severity: Optional[str] = None, 
-                             status: Optional[str] = None, skip: int = 0, limit: int = 50,
-                             *, search: Optional[str] = None) -> List[Vulnerability]:
+    def _vulnerability_query(self, db: Session, organization_id: str, severity: Optional[str] = None,
+                             status: Optional[str] = None, *, search: Optional[str] = None):
+        """The organization's findings with the list filters applied, unordered.
+
+        The paginated list and the CSV export both read through this, so a
+        download can never select a different set of findings than the table
+        the reviewer filtered on screen.
+        """
         query = db.query(Vulnerability).join(Scan).filter(Scan.organization_id == organization_id)
         if severity:
             query = query.filter(Vulnerability.severity == severity.upper())
@@ -111,7 +116,18 @@ class ScanService:
                 Vulnerability.vulnerability_type, Vulnerability.resource_type,
             )
             query = query.filter(or_(*(func.lower(column).contains(term, autoescape=True) for column in columns)))
+        return query
+
+    def list_vulnerabilities(self, db: Session, organization_id: str, severity: Optional[str] = None, 
+                             status: Optional[str] = None, skip: int = 0, limit: int = 50,
+                             *, search: Optional[str] = None) -> List[Vulnerability]:
+        query = self._vulnerability_query(db, organization_id, severity, status, search=search)
         return query.order_by(Vulnerability.cvss_score.desc().nulls_last(), Vulnerability.id).offset(skip).limit(limit).all()
+
+    def list_all_vulnerabilities(self, db: Session, organization_id: str, severity: Optional[str] = None,
+                                 status: Optional[str] = None, *, search: Optional[str] = None) -> List[Vulnerability]:
+        """Every matching finding, unpaginated, for a whole-organization download."""
+        return self._vulnerability_query(db, organization_id, severity, status, search=search).all()
 
     def get_vulnerability(self, db: Session, vulnerability_id: str, organization_id: str) -> Optional[Vulnerability]:
         return db.query(Vulnerability).join(Scan).filter(

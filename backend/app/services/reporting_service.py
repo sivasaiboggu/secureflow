@@ -1,9 +1,10 @@
 import csv
 import io
 from sqlalchemy.orm import Session
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from app.database.models import ComplianceCheck, Vulnerability
 from app.database.repositories.scan_repo import scan_repo
+from app.services.scan_service import scan_service
 from app.utils.timestamps import utcnow_iso
 
 SEVERITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
@@ -114,6 +115,22 @@ class ReportingService:
         buffer = io.StringIO()
         # A fixed line terminator keeps the file identical across platforms;
         # the csv module does the quoting and escaping of commas and quotes.
+        writer = csv.writer(buffer, lineterminator="\n")
+        writer.writerow(FINDINGS_CSV_COLUMNS)
+        for vuln in ordered_findings(vulns):
+            writer.writerow([csv_cell(getattr(vuln, column, None)) for column in FINDINGS_CSV_COLUMNS])
+        return buffer.getvalue()
+
+    def generate_findings_export(self, db: Session, organization_id: str, severity: Optional[str] = None,
+                                 status: Optional[str] = None, *, search: Optional[str] = None) -> str:
+        """Every finding the filters select, across all of the organization's scans.
+
+        Reviewers were downloading one file per scan and merging them by hand;
+        this is the same rows, columns and guards as a single scan's export,
+        narrowed by the same filters the findings table offers.
+        """
+        vulns = scan_service.list_all_vulnerabilities(db, organization_id, severity, status, search=search)
+        buffer = io.StringIO()
         writer = csv.writer(buffer, lineterminator="\n")
         writer.writerow(FINDINGS_CSV_COLUMNS)
         for vuln in ordered_findings(vulns):

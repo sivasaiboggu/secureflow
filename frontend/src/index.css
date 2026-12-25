@@ -282,6 +282,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-d
 .account-row svg, .notification-row svg { color: var(--subtle); }
 .notification-row { cursor: pointer; padding-block: var(--space-4); }
 .notification-row:hover { background: var(--hover); }
+.finding-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .finding-toolbar, .policy-layout { display: grid; gap: var(--space-4); }
 .finding-toolbar { padding: var(--space-4) var(--space-5) var(--space-5); background: var(--rail); }
 .finding-toolbar > *, .policy-layout > * { min-width: 0; }
